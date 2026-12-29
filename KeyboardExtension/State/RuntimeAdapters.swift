@@ -127,59 +127,50 @@ struct AppGroupProfileStore: ProfileStore {
     }
 
     func loadTextStyleProfile() -> TextStyleProfile {
-        if let data = defaults.data(forKey: AppGroupKeys.textStyleProfileData),
-           let sharedProfile = try? JSONDecoder().decode(MoteKeyShared.TextStyleProfile.self, from: data) {
-            let details = sharedProfile.tone_profile.details
-            let tone = nonEmpty(sharedProfile.tone_profile.summary, fallback: "neutral")
-            let endingStyle = nonEmpty(details.ending_patterns, fallback: "casual")
-            let emojiStyle = nonEmpty(details.emoji_usage, fallback: "minimal")
-            return TextStyleProfile(tone: tone, endingStyle: endingStyle, emojiStyle: emojiStyle)
+        if let profile = decode(TextStyleProfile.self, forKey: AppGroupKeys.textStyleProfileData) {
+            return profile
         }
 
-        let tone = defaults.string(forKey: LegacyProfileKeys.tone)
-            ?? defaults.string(forKey: AppGroupKeys.textStyleSummary)
-            ?? "neutral"
-        let endingStyle = defaults.string(forKey: LegacyProfileKeys.endingStyle) ?? "casual"
-        let emojiStyle = defaults.string(forKey: LegacyProfileKeys.emojiStyle) ?? "minimal"
-        return TextStyleProfile(tone: tone, endingStyle: endingStyle, emojiStyle: emojiStyle)
-    }
-
-    func loadRelationProfile() -> RelationProfile {
-        if let data = defaults.data(forKey: AppGroupKeys.relationProfileData),
-           let sharedProfile = try? JSONDecoder().decode(MoteKeyShared.RelationProfile.self, from: data) {
-            return RelationProfile(
-                partnerName: sanitizedPartnerName(sharedProfile.nickname),
-                relationshipSummary: sharedProfile.relationshipType,
-                cautionNotes: sharedProfile.cautionNote
+        // JSON 保存より前の版が書いた個別キー
+        return TextStyleProfile(
+            tone_profile: .init(
+                summary: string(LegacyProfileKeys.tone) ?? string(AppGroupKeys.textStyleSummary) ?? "",
+                rules: [],
+                details: .init(
+                    ending_patterns: string(LegacyProfileKeys.endingStyle) ?? "",
+                    emoji_usage: string(LegacyProfileKeys.emojiStyle) ?? "",
+                    empathy_style: "",
+                    suggestion_style: "",
+                    message_length: "",
+                    colloquial_style: ""
+                )
             )
-        }
-
-        let partnerName = sanitizedPartnerName(defaults.string(forKey: LegacyProfileKeys.partnerName) ?? "")
-        let relationshipSummary = defaults.string(forKey: LegacyProfileKeys.relationSummary) ?? ""
-        let cautionNotes = defaults.string(forKey: LegacyProfileKeys.cautionNotes) ?? ""
-        return RelationProfile(
-            partnerName: partnerName,
-            relationshipSummary: relationshipSummary,
-            cautionNotes: cautionNotes
         )
     }
 
-    private func nonEmpty(_ value: String, fallback: String) -> String {
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? fallback : trimmed
+    func loadRelationProfile() -> RelationProfile {
+        if let profile = decode(RelationProfile.self, forKey: AppGroupKeys.relationProfileData) {
+            return profile
+        }
+
+        // JSON 保存より前の版が書いた個別キー（日付は保存されていない）
+        return RelationProfile(
+            nickname: string(LegacyProfileKeys.partnerName) ?? "",
+            relationshipType: string(LegacyProfileKeys.relationSummary) ?? "",
+            datingStartDate: nil,
+            marriageDate: nil,
+            birthdayMonth: nil,
+            birthdayDay: nil,
+            cautionNote: string(LegacyProfileKeys.cautionNotes) ?? ""
+        )
     }
 
-    private func sanitizedPartnerName(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            return ""
-        }
+    private func decode<T: Decodable>(_ type: T.Type, forKey key: String) -> T? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
 
-        let normalized = trimmed.lowercased()
-        if trimmed == "パートナー" || trimmed == "相手" || normalized == "partner" {
-            return ""
-        }
-        return trimmed
+    private func string(_ key: String) -> String? {
+        defaults.string(forKey: key)
     }
 }
 

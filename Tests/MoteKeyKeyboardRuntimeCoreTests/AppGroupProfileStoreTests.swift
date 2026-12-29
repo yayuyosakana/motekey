@@ -37,20 +37,18 @@ final class AppGroupProfileStoreTests: XCTestCase {
         let profileStore = AppGroupProfileStore(suiteName: suiteName)
         let loaded = profileStore.loadTextStyleProfile()
 
-        XCTAssertEqual(loaded.tone, "丁寧で共感的")
-        XCTAssertEqual(loaded.endingStyle, "〜だよ、〜ね")
-        XCTAssertEqual(loaded.emojiStyle, "控えめ")
+        XCTAssertEqual(loaded, sharedProfile)
     }
 
     func testLoadRelationProfileFromSharedSchema() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         let shared = MoteKeyShared.RelationProfile(
             nickname: "はる",
-            relationshipType: "妻",
-            datingStartDate: nil,
-            marriageDate: nil,
-            birthdayMonth: nil,
-            birthdayDay: nil,
+            relationshipType: "wife",
+            datingStartDate: Date(timeIntervalSince1970: 1_600_000_000),
+            marriageDate: Date(timeIntervalSince1970: 1_700_000_000),
+            birthdayMonth: 11,
+            birthdayDay: 3,
             cautionNote: "平日は短文になりすぎない"
         )
         defaults.set(try JSONEncoder().encode(shared), forKey: AppGroupKeys.relationProfileData)
@@ -58,28 +56,20 @@ final class AppGroupProfileStoreTests: XCTestCase {
         let profileStore = AppGroupProfileStore(suiteName: suiteName)
         let loaded = profileStore.loadRelationProfile()
 
-        XCTAssertEqual(loaded.partnerName, "はる")
-        XCTAssertEqual(loaded.relationshipSummary, "妻")
-        XCTAssertEqual(loaded.cautionNotes, "平日は短文になりすぎない")
+        XCTAssertEqual(loaded, shared)
     }
 
-    func testLoadRelationProfileSanitizesGenericNickname() throws {
+    func testLoadProfilesFromLegacyKeys() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-        let shared = MoteKeyShared.RelationProfile(
-            nickname: "パートナー",
-            relationshipType: "girlfriend",
-            datingStartDate: nil,
-            marriageDate: nil,
-            birthdayMonth: nil,
-            birthdayDay: nil,
-            cautionNote: ""
-        )
-        defaults.set(try JSONEncoder().encode(shared), forKey: AppGroupKeys.relationProfileData)
+        defaults.set("やわらかい", forKey: "textHabit.tone")
+        defaults.set("はる", forKey: "relation.partnerName")
+        defaults.set("wife", forKey: "relation.summary")
 
         let profileStore = AppGroupProfileStore(suiteName: suiteName)
-        let loaded = profileStore.loadRelationProfile()
 
-        XCTAssertEqual(loaded.partnerName, "")
+        XCTAssertEqual(profileStore.loadTextStyleProfile().summary, "やわらかい")
+        XCTAssertEqual(profileStore.loadRelationProfile().nickname, "はる")
+        XCTAssertEqual(profileStore.loadRelationProfile().relationshipType, "wife")
     }
 
     func testPermissionCheckerUsesSharedKeys() throws {

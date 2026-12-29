@@ -1,6 +1,5 @@
 import Foundation
 import Combine
-import MoteKeyShared
 
 @MainActor
 final class AppState: ObservableObject {
@@ -39,8 +38,6 @@ final class AppState: ObservableObject {
     private let composeProxy: ComposeTextProxy?
     private var lastCaptureStartRequestAt = Date.distantPast
     private var flowID = UUID()
-    private var isUsingManualContextFallback = false
-    private var lastKnownPartnerMessage = ""
 
     init(
         frameLoader: LatestFrameLoading,
@@ -125,7 +122,13 @@ final class AppState: ObservableObject {
 
     func retryFromFallback() {
         guard currentScreen == .fallback else { return }
-        handleBottomTabTap(.moteAI)
+
+        // 返信生成だけが失敗したときは、文脈と回答を残したまま生成だけやり直す。
+        if hasAnsweredAllQuestions {
+            startReplyGeneration()
+        } else {
+            handleBottomTabTap(.moteAI)
+        }
     }
 
     func continueFromManualFallbackInput() {
@@ -137,6 +140,8 @@ final class AppState: ObservableObject {
         }
 
         manualFallbackValidationMessage = nil
+        askUserQuestions = []
+        askUserAnswers = [:]
         isAIProcessing = true
         transition(to: .loading)
         let activeFlowID = flowID
@@ -171,7 +176,6 @@ final class AppState: ObservableObject {
         fallbackReason = .none
         fallbackDetailMessage = nil
         permissionIssue = .none
-        isUsingManualContextFallback = false
         manualFallbackInput = ""
         manualFallbackValidationMessage = nil
 
@@ -197,7 +201,6 @@ final class AppState: ObservableObject {
         fallbackReason = .none
         fallbackDetailMessage = nil
         permissionIssue = .none
-        isUsingManualContextFallback = false
         chatContext = ""
         askUserQuestions = []
         askUserAnswers = [:]
@@ -367,40 +370,13 @@ final class AppState: ObservableObject {
                 transition(to: .fallback)
                 return
             }
-            let contextText: String
-            do {
-                contextText = try await visionExtractor.extractChatContext(imageData: frameData)
-            } catch {
-                guard isOfflineAskUserFallbackEligible(error) else {
-                    throw error
-                }
-                contextText = makeOfflineVisionFallbackContext()
-            }
-
-            if isToiletPaperRestockRequest(latestPartnerMessage(from: contextText)) {
-                if Task.isCancelled || self.flowID != flowID { return }
-
-                chatContext = contextText
-                lastKnownPartnerMessage = latestPartnerMessage(from: contextText)
-                generatedCandidates = fixedToiletPaperReplyCandidates()
-                askUserQuestions = []
-                askUserAnswers = [:]
-                currentQuestionIndex = 0
-                isAIProcessing = false
-                fallbackReason = .none
-                fallbackDetailMessage = nil
-                transition(to: .stage)
-                return
-            }
-
+            let contextText = try await visionExtractor.extractChatContext(imageData: frameData)
             let context = AskUserContext(chatContext: contextText)
             let questions = try await generateAskUserQuestionsWithFallback(context: context)
 
             if Task.isCancelled || self.flowID != flowID { return }
 
             chatContext = contextText
-            lastKnownPartnerMessage = latestPartnerMessage(from: contextText)
-            isUsingManualContextFallback = false
             askUserQuestions = questions
             askUserAnswers = [:]
             currentQuestionIndex = 0
@@ -444,36 +420,17 @@ final class AppState: ObservableObject {
 
     private func runReplyGeneration(flowID: UUID) async {
         do {
-            let textStyleProfile = profileStore.loadTextStyleProfile()
-            let relationProfile = profileStore.loadRelationProfile()
-            let candidates: [ReplyCandidate]
-            do {
-                let generated = try await replyGenerator.generateReplyCandidates(
-                    chatContext: chatContext,
-                    answers: askUserAnswers,
-                    textStyleProfile: textStyleProfile,
-                    relationProfile: relationProfile
-                )
-                let normalized = generated
-                    .map { ReplyCandidate(text: $0.text.trimmingCharacters(in: .whitespacesAndNewlines)) }
-                    .filter { !$0.text.isEmpty }
-                guard !normalized.isEmpty else {
-                    throw RuntimeError.invalidReplyResponse
-                }
-                candidates = normalized
-            } catch {
-                guard !(error is CancellationError) else {
-                    throw error
-                }
-
-                guard isUsingManualContextFallback || shouldUseOfflineReplyFallback(for: error) else {
-                    throw error
-                }
-
-                candidates = makeLocalReplyCandidates(
-                    chatContext: chatContext,
-                    relationProfile: relationProfile
-                )
+            let generated = try await replyGenerator.generateReplyCandidates(
+                chatContext: chatContext,
+                answers: answeredQuestions,
+                textStyleProfile: profileStore.loadTextStyleProfile(),
+                relationProfile: profileStore.loadRelationProfile()
+            )
+            let candidates = generated
+                .map { ReplyCandidate(text: $0.text.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                .filter { !$0.text.isEmpty }
+            guard !candidates.isEmpty else {
+                throw RuntimeError.invalidReplyResponse
             }
 
             if Task.isCancelled || self.flowID != flowID { return }
@@ -497,8 +454,6 @@ final class AppState: ObservableObject {
             if Task.isCancelled || self.flowID != flowID { return }
 
             self.chatContext = chatContext
-            lastKnownPartnerMessage = latestPartnerMessage(from: chatContext)
-            isUsingManualContextFallback = true
             askUserQuestions = questions
             askUserAnswers = [:]
             currentQuestionIndex = 0
@@ -511,62 +466,6 @@ final class AppState: ObservableObject {
             transition(to: .askUser)
         } catch {
             handleFlowError(error, flowID: flowID)
-        }
-    }
-
-    private func makeOfflineVisionFallbackContext() -> String {
-        let fallbackMessage = fallbackPartnerMessageForOfflineMode()
-        let payload = ChatContextPayload(
-            chat_detected: true,
-            app: "offline_fallback",
-            messages: [
-                .init(
-                    speaker: .partner,
-                    text: fallbackMessage,
-                    date_label: nil,
-                    time: nil
-                )
-            ],
-            last_speaker: .partner,
-            last_message: fallbackMessage
-        )
-
-        if let data = try? JSONEncoder().encode(payload),
-           let json = String(data: data, encoding: .utf8) {
-            return json
-        }
-        return fallbackMessage
-    }
-
-    private func fallbackPartnerMessageForOfflineMode() -> String {
-        let remembered = lastKnownPartnerMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !remembered.isEmpty {
-            return remembered
-        }
-
-        let manual = manualFallbackInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !manual.isEmpty {
-            return manual
-        }
-
-        // 429 時のデモ継続を優先した既定文脈
-        return "トイレットペーパーなくなりそうだから買ってきてくれない？"
-    }
-
-    private func shouldUseOfflineReplyFallback(for error: Error) -> Bool {
-        if error is URLError {
-            return true
-        }
-
-        guard let geminiError = error as? GeminiServiceError else {
-            return false
-        }
-
-        switch geminiError {
-        case .missingAPIKey:
-            return false
-        default:
-            return true
         }
     }
 
@@ -588,194 +487,20 @@ final class AppState: ObservableObject {
                 throw error
             }
 
-            if isOfflineAskUserFallbackEligible(error) {
-                return offlineAskUserQuestions(for: context)
-            }
-
-            return defaultAskUserQuestions()
+            return AskUserQuestion.genericQuestions
         }
     }
 
-    private func isOfflineAskUserFallbackEligible(_ error: Error) -> Bool {
-        if error is URLError {
-            return true
-        }
+    private var hasAnsweredAllQuestions: Bool {
+        !askUserQuestions.isEmpty && answeredQuestions.count == askUserQuestions.count
+    }
 
-        guard let geminiError = error as? GeminiServiceError else {
-            return false
-        }
-
-        switch geminiError {
-        case .missingAPIKey:
-            return false
-        default:
-            return true
+    private var answeredQuestions: [AnsweredQuestion] {
+        askUserQuestions.enumerated().compactMap { index, question in
+            guard let value = askUserAnswers[index],
+                  let option = question.options.first(where: { $0.value == value })
+            else { return nil }
+            return AnsweredQuestion(question: question.text, answer: option.label)
         }
     }
-
-    private func offlineAskUserQuestions(for context: AskUserContext) -> [AskUserQuestion] {
-        let message = latestPartnerMessage(from: context.chatContext)
-        guard isToiletPaperRestockRequest(message) else {
-            return defaultAskUserQuestions()
-        }
-
-        return [
-            AskUserQuestion(
-                index: 0,
-                text: "いつ買って帰れる？",
-                options: [
-                    AskUserOption(label: "帰り道で買える", value: "buy_on_way_home"),
-                    AskUserOption(label: "夜遅めなら買える", value: "buy_late_evening"),
-                    AskUserOption(label: "今日は難しい", value: "cannot_buy_today")
-                ]
-            ),
-            AskUserQuestion(
-                index: 1,
-                text: "銘柄やタイプの希望はある？",
-                options: [
-                    AskUserOption(label: "いつもののでOK", value: "usual_brand_ok"),
-                    AskUserOption(label: "指定の銘柄がある", value: "specific_brand_required"),
-                    AskUserOption(label: "シングル/ダブルを確認したい", value: "confirm_paper_type")
-                ]
-            ),
-            AskUserQuestion(
-                index: 2,
-                text: "返信で最後に何を添える？",
-                options: [
-                    AskUserOption(label: "買ったら連絡すると伝える", value: "report_after_purchase"),
-                    AskUserOption(label: "他の不足品も聞く", value: "ask_other_supplies"),
-                    AskUserOption(label: "難しい場合の代替案を伝える", value: "offer_alternative_plan")
-                ]
-            )
-        ]
-    }
-
-    private func defaultAskUserQuestions() -> [AskUserQuestion] {
-        [
-            AskUserQuestion(
-                index: 0,
-                text: "今回の返信で最初に伝える事実はどれですか？",
-                options: [
-                    AskUserOption(label: "今すぐ対応できる", value: "can_handle_now"),
-                    AskUserOption(label: "少し遅れて対応する", value: "handle_with_delay"),
-                    AskUserOption(label: "今日は対応が難しい", value: "cannot_handle_today")
-                ]
-            ),
-            AskUserQuestion(
-                index: 1,
-                text: "対応できる時刻はいつですか？",
-                options: [
-                    AskUserOption(label: "今日中", value: "by_end_of_today"),
-                    AskUserOption(label: "明日", value: "tomorrow"),
-                    AskUserOption(label: "予定を確認して連絡", value: "confirm_then_reply")
-                ]
-            ),
-            AskUserQuestion(
-                index: 2,
-                text: "相手に提案する次の具体アクションは？",
-                options: [
-                    AskUserOption(label: "代替案を提案する", value: "propose_alternative"),
-                    AskUserOption(label: "完了後に再連絡する", value: "follow_up_after_done"),
-                    AskUserOption(label: "必要な条件を確認する", value: "confirm_requirements")
-                ]
-            )
-        ]
-    }
-
-    private func makeLocalReplyCandidates(
-        chatContext: String,
-        relationProfile: RelationProfile
-    ) -> [ReplyCandidate] {
-        let message = latestPartnerMessage(from: chatContext)
-
-        if isToiletPaperRestockRequest(message) {
-            return fixedToiletPaperReplyCandidates()
-        }
-
-        let mention = partnerMentionPrefix(from: relationProfile.partnerName)
-        let snippet = latestPartnerMessageSnippet(from: chatContext)
-        let firstLine: String
-        if snippet.isEmpty {
-            firstLine = "\(mention)メッセージありがとう。内容を確認したよ。"
-        } else {
-            firstLine = "\(mention)メッセージありがとう。\(snippet)について確認したよ。"
-        }
-
-        return [
-            ReplyCandidate(text: firstLine),
-            ReplyCandidate(text: "今日のうちにできるところまで進めて、終わったら連絡するね。"),
-            ReplyCandidate(text: "必要な条件や希望があれば先に教えてくれると助かる。")
-        ]
-    }
-
-    private func fixedToiletPaperReplyCandidates() -> [ReplyCandidate] {
-        [
-            ReplyCandidate(text: "もちろん、帰りにトイレットペーパー買って帰るね。"),
-            ReplyCandidate(text: "今夜ドラッグストアに寄って、なくなる前に補充しておくよ。"),
-            ReplyCandidate(text: "ほかに足りない日用品があれば一緒に買ってくるから教えて。")
-        ]
-    }
-
-    private func partnerMentionPrefix(from raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "" }
-
-        let normalized = trimmed.lowercased()
-        let genericNames: Set<String> = ["パートナー", "相手", "partner"]
-        if genericNames.contains(trimmed) || genericNames.contains(normalized) {
-            return ""
-        }
-
-        return "\(trimmed)、"
-    }
-
-    private func isToiletPaperRestockRequest(_ text: String) -> Bool {
-        let normalized = text
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "　", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !normalized.isEmpty else { return false }
-
-        let hasTarget = normalized.contains("トイレットペーパー") || normalized.contains("トイペ")
-        let hasBuyIntent = normalized.contains("買って") || normalized.contains("買ってきて")
-        let hasUrgency = normalized.contains("なくなりそう") || normalized.contains("ない")
-
-        return hasTarget && (hasBuyIntent || hasUrgency)
-    }
-
-    private func latestPartnerMessage(from chatContext: String) -> String {
-        let trimmed = chatContext.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return "" }
-
-        if let data = trimmed.data(using: .utf8),
-           let payload = try? JSONDecoder().decode(ChatContextPayload.self, from: data) {
-            if let last = payload.last_message?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !last.isEmpty {
-                return last
-            }
-
-            if let latestPartner = payload.messages.reversed().first(where: { $0.speaker == .partner }) {
-                let text = latestPartner.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !text.isEmpty {
-                    return text
-                }
-            }
-        }
-
-        return trimmed
-    }
-
-    private func latestPartnerMessageSnippet(from chatContext: String) -> String {
-        shortSnippet(from: latestPartnerMessage(from: chatContext))
-    }
-
-    private func shortSnippet(from text: String) -> String {
-        let normalized = text
-            .replacingOccurrences(of: "\n", with: " ")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !normalized.isEmpty else { return "" }
-        return String(normalized.prefix(18))
-    }
-
 }

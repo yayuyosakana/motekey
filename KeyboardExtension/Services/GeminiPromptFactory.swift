@@ -1,4 +1,5 @@
 import Foundation
+import MoteKeyShared
 
 enum GeminiPromptFactory {
 
@@ -101,66 +102,81 @@ enum GeminiPromptFactory {
 
     static func replyPrompt(
         chatContext: String,
-        answers: [Int: String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile,
-        todayDate: String
+        today: Date
     ) -> String {
-        let userResponses = Dictionary(
-            uniqueKeysWithValues: answers
-                .sorted(by: { $0.key < $1.key })
-                .map { (String($0.key), $0.value) }
-        )
-
         let payload: [String: Any] = [
             "chat_context": chatContextJSONValue(from: chatContext),
-            "user_responses": userResponses,
+            "user_responses": answers.map { ["question": $0.question, "answer": $0.answer] },
             "text_habit": textHabitPayload(from: textStyleProfile),
-            "relation": relationPayload(from: relationProfile),
-            "today_date": todayDate
+            "relation": relationPayload(from: relationProfile, today: today),
+            "today_date": dateString(from: today)
         ]
 
         return """
-        あなたはメッセージ返信案を作るアシスタントです。入力を使って、送信可能な返信文チップを生成してください。
+        あなたはユーザー本人になりきって、`relation` の相手への LINE の返信を書きます。
+        入力を読み、ユーザーがそのまま送れる返信を、1通ずつのチップに分けて書いてください。
 
-        厳守:
-        - 出力は JSON のみ（前置き/説明/コードブロック禁止）
-        - `chips` は 2〜5 件
-        - 各チップは実際にそのまま送信できる自然な短文
-        - 1つ目のチップで相手の発言を受け止める
-        - 2つ目以降で、具体的な次アクション（いつ/何をする）を明示
-        - `user_responses` の値を反映し、空疎な定型文だけにしない
-        - 文体は `text_habit` を反映
-        - 毎回同じ定型にしない
+        ## 1. 相手の発言を A か B に分ける（結果は出力しない）
+        - A: 誘い・嬉しい話・雑談・愚痴
+        - B: 頼まれごと・困りごと・こちらが謝る話
 
-        絶対禁止:
-        - 「了解」「OK」「任せる」「どっちでもいい」「の件」
-        - 相手メッセージの引用復唱（例: 「...」の件）
-        - 「パートナー」という語を本文に出す
-        - 3チップ以上で同じ語尾を機械的に反復すること
-        - 思考放棄の短文のみで終えること
+        ## 2. 中身
+        A のとき
+        1. 犬であれ。1通目は尻尾を振るように、感情だけを先に出す（例: えー嬉しい！行く行く！）。
+           「嬉しい」「やった」「行きたい」のような気持ちの言葉を入れ、本人の普段より少し大げさでいい。
+           愚痴には喜ばず、同じ強さで共感する。助言や正論は返さない。
+        2. ジェントルであれ。続けて「そういえば」のように自然につなぎ、自分から具体的な案を1つ出す。
+           相手が選べる形にする。「そういえば」を毎回は使わない。
+           「どうする？」と丸投げしない。店などが決まっていなければ、自分が探すと言う。
+           誘いや予定の話で `relation.near_events` があれば、ここで1回だけ提案にからめる（例: そういえばもうすぐ誕生日だし、ちょっといいとこ行かない？）。
+        行けない・難しいと答えているときは、行きたい気持ちを先に出し、行くとは言わずに別の案を出す。
 
-        良い文体の参考例:
-        - 相手の発言が「トイレットペーパーなくなりそうだから買ってきてくれない？」のとき
-          1) 「もちろん、帰りにトイレットペーパー買って帰るね。」
-          2) 「今夜ドラッグストアに寄って、なくなる前に補充しておくよ。」
-          3) 「ほかに足りない日用品があれば一緒に買ってくるから教えて。」
+        B のとき
+        1. 最初に自分のこととして引き受ける。非があれば、言い訳も条件もつけずに謝る。
+        2. 相手の手間や不安を言葉にする。
+        3. 自分がいつまでに何をするかを言い切る（「買って帰る」。「買ってくるかな」とは言わない）。
 
-        呼称ルール:
-        - `relation.nickname` が null/空/汎用語のとき、呼び名を本文に入れない
-        - 呼び名を使う場合も自然な会話文として1回まで
+        ## 3. 事実
+        - 店名・場所・時刻・予定・出来事は、`user_responses` `relation` `chat_context` にあるものだけを使い、作らない。
+        - `user_responses` と食い違うことを言わない。答えが出ていることを相手に聞き返さない。
 
-        入力:
+        ## 4. 人が打った LINE に見えるように
+        - `chat_context` に本人（`me`）の発言があれば、長さ・句読点・記号の使い方をまねる。そっけなさはまねない。
+        - `text_habit` は普段の癖の説明で、全部の文に付ける指示ではない。登録された語尾は、返信全体で1回出れば十分。空欄は登録なし。
+        - 語尾で意味を変えない。「〜かな」は本当に迷っているときだけにし、自分がやること・答えが出ていること・相手への質問には付けない（×「電話できるかな」→ ○「電話できるよ」、×「どうだわ」→ ○「どう？」）。
+        - 1通で言うことは1つ。長さをそろえない。数文字だけの通があっていい。
+        - 話し言葉で書く。主語や助詞は落ちていていい。`me` が使っていなければ、文末に「。」をつけない。
+        - 相手の文を言い直してから答えない。
+        - 「お疲れ様」「無理しないでね」「楽しみにしてるね」「何かあったら言ってね」のような、誰にでも送れる文で埋めない。
+        - 言うことが済んだら終える。2通で足りるなら2通にする。
+
+        ## 5. 使わない言葉
+        - 「了解」「OK」「任せる」「どっちでもいい」「の件」「パートナー」
+        - 返信の中で「」を使わない。
+        - `relation.nickname` が null なら呼び名を書かない。あっても、呼びかけが自然なときに1回まで。
+
+        ## 例（考え方の見本。言い回しは写さない）
+        相手: 仕事終わりそう！一緒にご飯行かない？ / 答え: 19時ごろ行ける、居酒屋の気分
+        {"chips":[{"text":"えー行く行く！"},{"text":"居酒屋の気分なんだけどどう？"},{"text":"19時には行けるから店探しとく"}]}
+
+        相手: 上司にまた詰められた。もう無理かも / 答え: 今から電話できる
+        {"chips":[{"text":"うわ、それはきつすぎる"},{"text":"今電話できるけど、かけていい？"}]}
+
+        相手: 洗剤なくなりそうだから買ってきてくれない？ / 答え: 今日の帰りに買う、いつもの
+        {"chips":[{"text":"買って帰る！"},{"text":"気づいてくれて助かった"},{"text":"いつものやつ今日中に補充しとくね"}]}
+
+        相手: なんで約束忘れてたの / 答え: 自分が悪い、今夜電話したい
+        {"chips":[{"text":"ごめん、完全に自分が悪い"},{"text":"待たせて嫌な思いさせたよね"},{"text":"今夜電話してちゃんと謝らせて"}]}
+
+        ## 入力
         \(jsonString(from: payload))
 
-        出力形式:
-        {
-          "chips": [
-            { "text": "チップ1" },
-            { "text": "チップ2" },
-            { "text": "チップ3" }
-          ]
-        }
+        ## 出力
+        次の形の JSON だけを返す。前置き・説明・コードブロックは書かない。`chips` は2〜5件で、並び順がそのまま送る順になる。
+        {"chips":[{"text":"1通目"},{"text":"2通目"}]}
         """
     }
 
@@ -179,33 +195,29 @@ enum GeminiPromptFactory {
         return manualInputChatContext(from: trimmed)
     }
 
-    private static func textHabitPayload(from profile: TextStyleProfile) -> [String: Any] {
+    /// 保存されている型をそのまま JSON にする。項目が増えても、ここで落ちない。
+    private static func textHabitPayload(from profile: TextStyleProfile) -> Any {
+        guard let data = try? JSONEncoder().encode(profile),
+              let object = try? JSONSerialization.jsonObject(with: data)
+        else { return NSNull() }
+        return object
+    }
+
+    private static func relationPayload(from profile: RelationProfile, today: Date) -> [String: Any] {
         [
-            "tone_profile": [
-                "summary": profile.tone,
-                "rules": [],
-                "details": [
-                    "ending_patterns": profile.endingStyle,
-                    "emoji_usage": profile.emojiStyle,
-                    "empathy_style": "",
-                    "suggestion_style": "",
-                    "message_length": "",
-                    "colloquial_style": ""
-                ]
-            ]
+            "nickname": relationNicknameJSONValue(from: profile.nickname),
+            "relationshipType": profile.relationshipType,
+            "near_events": NearbyAnniversaries.notes(for: profile, today: today),
+            "cautionNote": profile.cautionNote
         ]
     }
 
-    private static func relationPayload(from profile: RelationProfile) -> [String: Any] {
-        [
-            "nickname": relationNicknameJSONValue(from: profile.partnerName),
-            "relationshipType": profile.relationshipSummary,
-            "datingStartDate": NSNull(),
-            "marriageDate": NSNull(),
-            "birthdayMonth": NSNull(),
-            "birthdayDay": NSNull(),
-            "cautionNote": profile.cautionNotes
-        ]
+    private static func dateString(from date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "ja_JP")
+        formatter.dateFormat = "yyyy-MM-dd (E)"
+        return formatter.string(from: date)
     }
 
     private static func relationNicknameJSONValue(from raw: String) -> Any {
@@ -257,7 +269,7 @@ enum GeminiPromptFactory {
 
     private static func jsonString(from payload: [String: Any]) -> String {
         guard JSONSerialization.isValidJSONObject(payload),
-              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted]),
+              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]),
               let text = String(data: data, encoding: .utf8)
         else {
             return "{}"

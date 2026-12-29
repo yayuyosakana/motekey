@@ -10,6 +10,7 @@
   - `キーボード` タブ切替時の ask-user 中断 + in-flight task cancel
   - 3問3択の質問検証
   - 質問生成失敗時は汎用3問にフォールバックして継続
+  - 返信生成失敗時は fallback 画面へ。再試行では文脈と回答を残し、返信生成だけをやり直す
   - fallback画面で手入力した文脈から質問生成フローを再開可能
   - チップタップ時の compose 挿入（`clearMarkedText()` → `insertText()`、タップ順履歴を保持）
 - `KeyboardRuntimeModels.swift`

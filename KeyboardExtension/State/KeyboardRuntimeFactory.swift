@@ -58,8 +58,29 @@ struct KeyboardRuntimeFactory {
     ) -> AppState {
         let frameLoader = InMemoryFrameLoader()
         let profileStore = InMemoryProfileStore(
-            textStyleProfile: .init(tone: "friendly", endingStyle: "casual", emojiStyle: "light"),
-            relationProfile: .init(partnerName: "ゆい", relationshipSummary: "彼女", cautionNotes: "")
+            textStyleProfile: .init(
+                tone_profile: .init(
+                    summary: "くだけた短文",
+                    rules: [],
+                    details: .init(
+                        ending_patterns: "〜だよ、〜かな",
+                        emoji_usage: "ほぼ使わない",
+                        empathy_style: "",
+                        suggestion_style: "",
+                        message_length: "短め",
+                        colloquial_style: ""
+                    )
+                )
+            ),
+            relationProfile: .init(
+                nickname: "ゆい",
+                relationshipType: "girlfriend",
+                datingStartDate: nil,
+                marriageDate: nil,
+                birthdayMonth: nil,
+                birthdayDay: nil,
+                cautionNote: ""
+            )
         )
         return AppState(
             frameLoader: frameLoader,

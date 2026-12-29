@@ -1,31 +1,41 @@
+import MoteKeyShared
 import XCTest
 @testable import MoteKeyKeyboardRuntimeCore
 
 final class GeminiPromptFactoryTests: XCTestCase {
     func testReplyPromptMasksGenericRelationNickname() {
-        let prompt = GeminiPromptFactory.replyPrompt(
-            chatContext: "{\"chat_detected\":true,\"messages\":[{\"speaker\":\"partner\",\"text\":\"トイレットペーパーなくなりそう\"}],\"last_speaker\":\"partner\",\"last_message\":\"トイレットペーパーなくなりそう\"}",
-            answers: [0: "two_or_less", 1: "on_the_way_home", 2: "usual_brand"],
-            textStyleProfile: .init(tone: "friendly", endingStyle: "soft", emojiStyle: "minimal"),
-            relationProfile: .init(partnerName: "パートナー", relationshipSummary: "girlfriend", cautionNotes: ""),
-            todayDate: "2026-03-22"
-        )
-
-        XCTAssertTrue(prompt.contains("\"nickname\" : null"))
-        XCTAssertTrue(prompt.contains("「パートナー」という語を本文に出す"))
-        XCTAssertTrue(prompt.contains("「了解」「OK」「任せる」「どっちでもいい」「の件」"))
+        XCTAssertTrue(replyPrompt(relation: .fixture(nickname: "パートナー")).contains("\"nickname\" : null"))
+        XCTAssertTrue(replyPrompt(relation: .fixture(nickname: "ゆい")).contains("\"nickname\" : \"ゆい\""))
     }
 
-    func testReplyPromptKeepsExplicitNickname() {
-        let prompt = GeminiPromptFactory.replyPrompt(
-            chatContext: "{}",
-            answers: [0: "a", 1: "b", 2: "c"],
-            textStyleProfile: .init(tone: "friendly", endingStyle: "soft", emojiStyle: "minimal"),
-            relationProfile: .init(partnerName: "ゆい", relationshipSummary: "girlfriend", cautionNotes: ""),
-            todayDate: "2026-03-22"
-        )
+    func testReplyPromptCarriesWholeTextHabit() {
+        let prompt = replyPrompt(textStyle: .fixture(rules: ["一文を短くする"], empathyStyle: "まず短く共感する"))
 
-        XCTAssertTrue(prompt.contains("\"nickname\" : \"ゆい\""))
+        XCTAssertTrue(prompt.contains("一文を短くする"))
+        XCTAssertTrue(prompt.contains("\"empathy_style\" : \"まず短く共感する\""))
+    }
+
+    func testReplyPromptCarriesQuestionWithItsAnswer() {
+        let prompt = replyPrompt(answers: [.init(question: "何時ごろ行ける？", answer: "19時ごろ")])
+
+        XCTAssertTrue(prompt.contains("\"question\" : \"何時ごろ行ける？\""))
+        XCTAssertTrue(prompt.contains("\"answer\" : \"19時ごろ\""))
+    }
+
+    func testReplyPromptCarriesNearBirthdayButNotDistantOne() {
+        XCTAssertTrue(replyPrompt(relation: .fixture(birthdayMonth: 3, birthdayDay: 25)).contains("誕生日まであと3日"))
+        XCTAssertFalse(replyPrompt(relation: .fixture(birthdayMonth: 9, birthdayDay: 25)).contains("誕生日まであと"))
+    }
+
+    func testReplyPromptStatesTheTwoPrinciples() {
+        let prompt = replyPrompt()
+
+        XCTAssertTrue(prompt.contains("犬であれ"))
+        XCTAssertTrue(prompt.contains("ジェントルであれ"))
+    }
+
+    func testReplyPromptIsDeterministic() {
+        XCTAssertEqual(replyPrompt(), replyPrompt())
     }
 
     func testAskUserPromptIncludesStrictSchemaRules() {
@@ -38,18 +48,17 @@ final class GeminiPromptFactoryTests: XCTestCase {
         XCTAssertTrue(prompt.contains("`options[].value` は英語スネークケース"))
     }
 
-    func testReplyPromptContainsVariationAndAntiTemplateGuidance() {
-        let prompt = GeminiPromptFactory.replyPrompt(
-            chatContext: "{\"chat_detected\":true,\"messages\":[],\"last_speaker\":\"partner\",\"last_message\":\"\"}",
-            answers: [:],
-            textStyleProfile: .init(tone: "neutral", endingStyle: "casual", emojiStyle: "minimal"),
-            relationProfile: .init(partnerName: "", relationshipSummary: "", cautionNotes: ""),
-            todayDate: "2026-03-22"
+    private func replyPrompt(
+        answers: [AnsweredQuestion] = [],
+        textStyle: TextStyleProfile = .fixture(),
+        relation: RelationProfile = .fixture()
+    ) -> String {
+        GeminiPromptFactory.replyPrompt(
+            chatContext: "今夜どうする？",
+            answers: answers,
+            textStyleProfile: textStyle,
+            relationProfile: relation,
+            today: gregorianDate(2026, 3, 22)
         )
-
-        XCTAssertTrue(prompt.contains("毎回同じ定型にしない"))
-        XCTAssertTrue(prompt.contains("思考放棄"))
-        XCTAssertTrue(prompt.contains("出力は JSON のみ"))
-        XCTAssertTrue(prompt.contains("トイレットペーパーなくなりそうだから買ってきてくれない？"))
     }
 }

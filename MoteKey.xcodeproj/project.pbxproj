@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		02C4F326433B43FA7D7085BF /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7247158F3290EF376E6091B7 /* AppState.swift */; };
+		02D39FFD165DB73FCBB9094B /* NearbyAnniversaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EEBFF4AFF21CF3E6282587E /* NearbyAnniversaries.swift */; };
 		131A24937C4AB4390ADA4257 /* GeminiTextHabitAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6019A2A49896E90065B3A5B /* GeminiTextHabitAnalyzer.swift */; };
 		14B6A92AC37E015B1AB64EE6 /* MoteKeyKeyboardExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA6B9A8A6994BC85642F731B /* MoteKeyKeyboardExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		23DEE0ED153D9C03BF743E6F /* GeminiWireModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC652C88FE82FE2D49CA8C20 /* GeminiWireModels.swift */; };
@@ -122,6 +123,7 @@
 		767B25ECAE4C11BE470D3B6D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7B120FFAAC5AFC2A8A10199D /* GeminiKeyboardRuntimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiKeyboardRuntimeService.swift; sourceTree = "<group>"; };
 		7DD730737AC471A03359C87B /* LoadingVeilView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingVeilView.swift; sourceTree = "<group>"; };
+		7EEBFF4AFF21CF3E6282587E /* NearbyAnniversaries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyAnniversaries.swift; sourceTree = "<group>"; };
 		7FEA18218BC017EEA87CFF06 /* BroadcastPickerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroadcastPickerButton.swift; sourceTree = "<group>"; };
 		8B91D0177F95008793BEF8BF /* KeyboardRuntimeDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeDependencies.swift; sourceTree = "<group>"; };
 		8DB18FE7D6AE7C422C81FEE6 /* BottomActionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomActionBarView.swift; sourceTree = "<group>"; };
@@ -351,6 +353,7 @@
 				001DE8F8F2EE27E447BF42FC /* GeminiPromptFactory.swift */,
 				DC652C88FE82FE2D49CA8C20 /* GeminiWireModels.swift */,
 				E672EC45EDB5AFEF411E6A8D /* MockKeyboardRuntimeServices.swift */,
+				7EEBFF4AFF21CF3E6282587E /* NearbyAnniversaries.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -429,7 +432,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					198A79ED80C16B154A1ED77F = {
 						DevelopmentTeam = 8UJ935UBJ3;
@@ -463,9 +466,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				69B7D1C955DCF85FBF63C9E7 /* MoteKeyBroadcastExtension */,
 				E15A3DDB6FC0D4B5D9CFCD70 /* MoteKeyHostApp */,
 				198A79ED80C16B154A1ED77F /* MoteKeyKeyboardExtension */,
+				69B7D1C955DCF85FBF63C9E7 /* MoteKeyBroadcastExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -509,6 +512,7 @@
 				8698DA76A8E99C0C2E5FA927 /* KeyboardViewController.swift in Sources */,
 				A142549AC4B9BF34787D35EE /* LoadingVeilView.swift in Sources */,
 				75A06C367C1378B64A228CFC /* MockKeyboardRuntimeServices.swift in Sources */,
+				02D39FFD165DB73FCBB9094B /* NearbyAnniversaries.swift in Sources */,
 				A79F10D715D2A0F0D787F7F5 /* PermissionBlockLayerView.swift in Sources */,
 				88E47A3CBC8A457D1CCB9C7D /* RuntimeAdapters.swift in Sources */,
 				404CD1971D4F4AC34E02D0EE /* ScreenCaptureStarter.swift in Sources */,

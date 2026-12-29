@@ -9,12 +9,16 @@ final class GeminiKeyboardRuntimeService: VisionContextExtracting, AskUserQuesti
         category: "GeminiKeyboardRuntimeService"
     )
 
+    private static let busyStatusCodes: Set<Int> = [429, 503]
+
     private let session: URLSession
+    private let busyRetryDelayNanoseconds: UInt64
     private let decoder: JSONDecoder
     private let encoder: JSONEncoder
 
-    init(session: URLSession = .shared) {
+    init(session: URLSession = .shared, busyRetryDelayNanoseconds: UInt64 = 2_000_000_000) {
         self.session = session
+        self.busyRetryDelayNanoseconds = busyRetryDelayNanoseconds
         self.decoder = JSONDecoder()
         self.encoder = JSONEncoder()
     }
@@ -69,42 +73,33 @@ final class GeminiKeyboardRuntimeService: VisionContextExtracting, AskUserQuesti
 
     func generateReplyCandidates(
         chatContext: String,
-        answers: [Int: String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile
     ) async throws -> [ReplyCandidate] {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.dateFormat = "yyyy-MM-dd"
-
         let prompt = GeminiPromptFactory.replyPrompt(
             chatContext: chatContext,
             answers: answers,
             textStyleProfile: textStyleProfile,
             relationProfile: relationProfile,
-            todayDate: formatter.string(from: Date())
+            today: Date()
         )
 
-        let firstPayload = try await generateReplyPayload(prompt: prompt)
-        if let candidates = validatedReplyCandidates(from: firstPayload) {
+        if let candidates = try await requestReplyCandidates(prompt: prompt) {
             return candidates
         }
 
-        Self.logger.notice("Gemini reply candidates failed quality gate. Retrying once.")
-        let retryPrompt = """
+        Self.logger.notice("Gemini reply was unusable. Asking for a rewrite once.")
+        let rewritePrompt = """
         \(prompt)
 
-        追加指示:
-        - 先ほどの禁止語チェックに抵触しない内容で再生成すること
-        - 同じ文末の反復を避け、実行アクションを明確にすること
+        ## 書き直し
+        前の返信は、JSON の形が違うか「使わない言葉」を含んでいて使えなかった。両方を守って書き直す。
         """
-
-        let secondPayload = try await generateReplyPayload(prompt: retryPrompt)
-        guard let retryCandidates = validatedReplyCandidates(from: secondPayload) else {
+        guard let candidates = try await requestReplyCandidates(prompt: rewritePrompt) else {
             throw RuntimeError.invalidReplyResponse
         }
-        return retryCandidates
+        return candidates
     }
 
     private func extractJSONObject(from text: String) throws -> String {
@@ -150,38 +145,43 @@ final class GeminiKeyboardRuntimeService: VisionContextExtracting, AskUserQuesti
             "Gemini request start callType=\(String(describing: callType), privacy: .public)"
         )
 
-        let data = try await requestWithSingleRetryIfRateLimited(request, callType: callType)
+        let data = try await requestWithSingleRetryWhenBusy(request, callType: callType)
         return try parseResponseText(data: data)
     }
 
-    private func requestWithSingleRetryIfRateLimited(
+    /// 混雑（429 / 503）のときだけ、2秒待って1回やり直す。
+    private func requestWithSingleRetryWhenBusy(
         _ request: URLRequest,
         callType: APIConfig.GeminiCallType
     ) async throws -> Data {
-        let (firstData, firstResponse) = try await session.data(for: request)
-        guard let firstHTTP = firstResponse as? HTTPURLResponse else {
+        do {
+            return try await send(request, callType: callType)
+        } catch GeminiServiceError.invalidHTTPStatus(let code) where Self.busyStatusCodes.contains(code) {
+            Self.logger.notice(
+                "Gemini busy status=\(code, privacy: .public), retrying once. callType=\(String(describing: callType), privacy: .public)"
+            )
+            try await Task.sleep(nanoseconds: busyRetryDelayNanoseconds)
+            return try await send(request, callType: callType)
+        }
+    }
+
+    private func send(_ request: URLRequest, callType: APIConfig.GeminiCallType) async throws -> Data {
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
             throw GeminiServiceError.emptyResponse
         }
 
         Self.logger.debug(
-            "Gemini response status=\(firstHTTP.statusCode, privacy: .public) callType=\(String(describing: callType), privacy: .public)"
+            "Gemini response status=\(http.statusCode, privacy: .public) callType=\(String(describing: callType), privacy: .public)"
         )
 
-        if (200..<300).contains(firstHTTP.statusCode) {
-            return firstData
-        }
-
-        if firstHTTP.statusCode == 429 {
-            Self.logger.notice(
-                "Gemini rate limited, fail-fast for offline fallback. callType=\(String(describing: callType), privacy: .public)"
+        guard (200..<300).contains(http.statusCode) else {
+            Self.logger.error(
+                "Gemini failed status=\(http.statusCode, privacy: .public) callType=\(String(describing: callType), privacy: .public) body=\(Self.responseBodyPreview(data), privacy: .public)"
             )
-            throw GeminiServiceError.invalidHTTPStatus(429)
+            throw GeminiServiceError.invalidHTTPStatus(http.statusCode)
         }
-
-        Self.logger.error(
-            "Gemini failed status=\(firstHTTP.statusCode, privacy: .public) callType=\(String(describing: callType), privacy: .public) body=\(Self.responseBodyPreview(firstData), privacy: .public)"
-        )
-        throw GeminiServiceError.invalidHTTPStatus(firstHTTP.statusCode)
+        return data
     }
 
     private func parseResponseText(data: Data) throws -> String {
@@ -253,13 +253,16 @@ final class GeminiKeyboardRuntimeService: VisionContextExtracting, AskUserQuesti
         return value.range(of: pattern, options: .regularExpression) != nil
     }
 
-    private func generateReplyPayload(prompt: String) async throws -> ReplyCandidatesPayload {
+    /// 通信の失敗は投げ、返ってきた中身が使えないときは nil を返す。
+    private func requestReplyCandidates(prompt: String) async throws -> [ReplyCandidate]? {
         let text = try await generateContent(
             callType: .replyGeneration,
             parts: [.init(text: prompt, inlineData: nil)]
         )
-        let jsonText = try extractJSONObject(from: text)
-        return try decoder.decode(ReplyCandidatesPayload.self, from: Data(jsonText.utf8))
+        guard let jsonText = GeminiJSONExtractor.firstJSONObject(in: text),
+              let payload = try? decoder.decode(ReplyCandidatesPayload.self, from: Data(jsonText.utf8))
+        else { return nil }
+        return validatedReplyCandidates(from: payload)
     }
 
     private func validatedReplyCandidates(from payload: ReplyCandidatesPayload) -> [ReplyCandidate]? {

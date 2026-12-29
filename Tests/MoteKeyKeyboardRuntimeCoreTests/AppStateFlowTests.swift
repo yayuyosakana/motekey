@@ -1,4 +1,5 @@
 import XCTest
+import MoteKeyShared
 @testable import MoteKeyKeyboardRuntimeCore
 
 @MainActor
@@ -225,82 +226,77 @@ final class AppStateFlowTests: XCTestCase {
         XCTAssertTrue(appState.askUserQuestions.allSatisfy { $0.options.count == 3 })
     }
 
-    func testRateLimitedVisionExtractionUsesOfflineDemoContext() async {
-        let appState = makeAppState(
-            visionExtractor: RateLimitedVisionExtractor(),
-            questionGenerator: ImmediateQuestionGenerator()
-        )
+    func testRateLimitedVisionExtractionShowsFallbackInsteadOfInventingContext() async {
+        let appState = makeAppState(visionExtractor: RateLimitedVisionExtractor())
 
         appState.handleBottomTabTap(.moteAI)
-
-        await waitUntil("rate-limited vision extraction should still end at stage") {
-            appState.currentScreen == .stage && !appState.isAIProcessing
+        await waitUntil("rate-limited vision extraction should show fallback") {
+            appState.currentScreen == .fallback && !appState.isAIProcessing
         }
 
-        XCTAssertEqual(appState.fallbackReason, .none)
-        XCTAssertTrue(appState.chatContext.contains("トイレットペーパーなくなりそうだから買ってきてくれない？"))
-        XCTAssertEqual(
-            appState.generatedCandidates.map(\.text),
-            [
-                "もちろん、帰りにトイレットペーパー買って帰るね。",
-                "今夜ドラッグストアに寄って、なくなる前に補充しておくよ。",
-                "ほかに足りない日用品があれば一緒に買ってくるから教えて。"
-            ]
-        )
+        XCTAssertEqual(appState.fallbackReason, .apiError)
+        XCTAssertEqual(appState.chatContext, "")
+        XCTAssertEqual(appState.generatedCandidates, [])
     }
 
-    func testToiletPaperMessageSkipsAskUserAndShowsFixedStageCandidates() async {
+    func testToiletPaperMessageGoesThroughAskUserAndAIReplyLikeAnyOther() async {
         let context = """
         {"chat_detected":true,"messages":[{"speaker":"partner","text":"トイレットペーパーなくなりそうだから買ってきてくれない？"}],"last_speaker":"partner","last_message":"トイレットペーパーなくなりそうだから買ってきてくれない？"}
         """
-        let appState = makeAppState(
-            visionExtractor: ImmediateVisionExtractor(context: context),
-            questionGenerator: ImmediateQuestionGenerator()
-        )
+        let appState = makeAppState(visionExtractor: ImmediateVisionExtractor(context: context))
 
         appState.handleBottomTabTap(.moteAI)
-
-        await waitUntil("toilet-paper message should skip ask-user and show stage") {
+        await waitUntil("toilet-paper message should open ask-user") {
+            appState.currentScreen == .askUser
+        }
+        answerAllQuestions(appState)
+        await waitUntil("AI reply should reach stage") {
             appState.currentScreen == .stage && !appState.isAIProcessing
         }
 
-        XCTAssertEqual(appState.askUserQuestions, [])
+        XCTAssertEqual(appState.generatedCandidates.map(\.text), ["candidate-1", "candidate-2"])
+    }
+
+    func testReplyGeneratorReceivesQuestionTextAndAnswerLabel() async {
+        let generator = ScriptedReplyGenerator(failuresBeforeSuccess: 0)
+        let appState = makeAppState(replyGenerator: generator)
+
+        appState.handleBottomTabTap(.moteAI)
+        await waitUntil("ask-user should be shown") { appState.currentScreen == .askUser }
+        appState.selectOption("a")
+        appState.selectOption("b")
+        appState.selectOption("c")
+        await waitUntil("reply should reach stage") { appState.currentScreen == .stage }
+
         XCTAssertEqual(
-            appState.generatedCandidates.map(\.text),
-            [
-                "もちろん、帰りにトイレットペーパー買って帰るね。",
-                "今夜ドラッグストアに寄って、なくなる前に補充しておくよ。",
-                "ほかに足りない日用品があれば一緒に買ってくるから教えて。"
-            ]
+            generator.receivedAnswers,
+            [[
+                AnsweredQuestion(question: "Q1", answer: "A"),
+                AnsweredQuestion(question: "Q2", answer: "B"),
+                AnsweredQuestion(question: "Q3", answer: "C")
+            ]]
         )
     }
 
-    func testRateLimitedReplyGenerationUsesOfflineCandidates() async {
-        let context = """
-        {"chat_detected":true,"messages":[{"speaker":"partner","text":"今夜どうする？"}],"last_speaker":"partner","last_message":"今夜どうする？"}
-        """
-        let appState = makeAppState(
-            visionExtractor: ImmediateVisionExtractor(context: context),
-            questionGenerator: ImmediateQuestionGenerator(),
-            replyGenerator: RateLimitedReplyGenerator()
-        )
+    func testReplyFailureShowsFallbackAndRetryKeepsAnswers() async {
+        let generator = ScriptedReplyGenerator(failuresBeforeSuccess: 1)
+        let appState = makeAppState(replyGenerator: generator)
 
         appState.handleBottomTabTap(.moteAI)
-        await waitUntil("ask-user should be shown before answering") {
-            appState.currentScreen == .askUser
+        await waitUntil("ask-user should be shown") { appState.currentScreen == .askUser }
+        answerAllQuestions(appState)
+        await waitUntil("failed reply should show fallback, not canned text") {
+            appState.currentScreen == .fallback && !appState.isAIProcessing
         }
+        XCTAssertEqual(appState.generatedCandidates, [])
+        XCTAssertEqual(appState.fallbackReason, .apiError)
 
-        appState.selectOption("a")
-        appState.selectOption("a")
-        appState.selectOption("a")
-
-        await waitUntil("rate-limited reply generation should still end at stage") {
+        appState.retryFromFallback()
+        await waitUntil("retry should regenerate without asking again") {
             appState.currentScreen == .stage && !appState.isAIProcessing
         }
-
-        XCTAssertGreaterThanOrEqual(appState.generatedCandidates.count, 2)
-        XCTAssertFalse(appState.generatedCandidates.contains { $0.text.contains("了解") })
-        XCTAssertFalse(appState.generatedCandidates.contains { $0.text.contains("パートナー") })
+        XCTAssertEqual(generator.receivedAnswers.count, 2)
+        XCTAssertEqual(generator.receivedAnswers.first, generator.receivedAnswers.last)
     }
 
     func testManualFallbackContinueTransitionsToAskUserFlow() async {
@@ -353,10 +349,9 @@ final class AppStateFlowTests: XCTestCase {
         XCTAssertEqual(appState.askUserAnswers, [:])
     }
 
-    func testManualFallbackReplyFailureUsesLocalReplyCandidates() async {
+    func testManualFallbackReplyFailureShowsFallbackAndKeepsTypedContext() async {
         let appState = makeAppState(
             frameLoader: MissingFrameLoader(),
-            questionGenerator: ImmediateQuestionGenerator(),
             replyGenerator: FailingReplyGenerator()
         )
 
@@ -365,21 +360,19 @@ final class AppStateFlowTests: XCTestCase {
             appState.currentScreen == .fallback && !appState.isAIProcessing
         }
 
-        appState.manualFallbackInput = "トイレットペーパーなくなりそうだから買ってきてくれない？"
+        appState.manualFallbackInput = "相手のメッセージ"
         appState.continueFromManualFallbackInput()
         await waitUntil("manual fallback should return to ask-user") {
             appState.currentScreen == .askUser && !appState.isAIProcessing
         }
 
-        appState.selectOption("a")
-        appState.selectOption("a")
-        appState.selectOption("a")
-
-        await waitUntil("reply generation fallback should end at stage") {
-            appState.currentScreen == .stage && !appState.isAIProcessing
+        answerAllQuestions(appState)
+        await waitUntil("failed reply should show fallback") {
+            appState.currentScreen == .fallback && !appState.isAIProcessing
         }
 
-        XCTAssertGreaterThanOrEqual(appState.generatedCandidates.count, 2)
+        XCTAssertEqual(appState.generatedCandidates, [])
+        XCTAssertEqual(appState.chatContext, "相手のメッセージ")
     }
 
     func testReplyCandidatesKeepGeneratorOrderWithoutReorderUI() async {
@@ -464,6 +457,10 @@ final class AppStateFlowTests: XCTestCase {
         appState.handleBottomTabTap(.fullText)
         XCTAssertFalse(appState.canOpenFullText)
         XCTAssertEqual(appState.currentScreen, .loading)
+    }
+
+    private func answerAllQuestions(_ appState: AppState) {
+        for _ in 0..<3 { appState.selectOption("a") }
     }
 
     private func makeAppState(
@@ -613,7 +610,7 @@ private struct RateLimitedQuestionGenerator: AskUserQuestionGenerating {
 private struct ImmediateReplyGenerator: ReplyGenerating {
     func generateReplyCandidates(
         chatContext: String,
-        answers: [Int : String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile
     ) async throws -> [ReplyCandidate] {
@@ -629,7 +626,7 @@ private struct OrderedReplyGenerator: ReplyGenerating {
 
     func generateReplyCandidates(
         chatContext: String,
-        answers: [Int : String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile
     ) async throws -> [ReplyCandidate] {
@@ -640,7 +637,7 @@ private struct OrderedReplyGenerator: ReplyGenerating {
 private struct FailingReplyGenerator: ReplyGenerating {
     func generateReplyCandidates(
         chatContext: String,
-        answers: [Int : String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile
     ) async throws -> [ReplyCandidate] {
@@ -648,24 +645,37 @@ private struct FailingReplyGenerator: ReplyGenerating {
     }
 }
 
-private struct RateLimitedReplyGenerator: ReplyGenerating {
+/// 受け取った回答を記録し、決めた回数だけ失敗してから成功する。
+private final class ScriptedReplyGenerator: ReplyGenerating {
+    private var remainingFailures: Int
+    private(set) var receivedAnswers: [[AnsweredQuestion]] = []
+
+    init(failuresBeforeSuccess: Int) {
+        remainingFailures = failuresBeforeSuccess
+    }
+
     func generateReplyCandidates(
         chatContext: String,
-        answers: [Int : String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile
     ) async throws -> [ReplyCandidate] {
-        throw GeminiServiceError.invalidHTTPStatus(429)
+        receivedAnswers.append(answers)
+        if remainingFailures > 0 {
+            remainingFailures -= 1
+            throw GeminiServiceError.invalidHTTPStatus(429)
+        }
+        return [ReplyCandidate(text: "candidate-1"), ReplyCandidate(text: "candidate-2")]
     }
 }
 
 private struct StaticProfileStore: ProfileStore {
     func loadTextStyleProfile() -> TextStyleProfile {
-        TextStyleProfile(tone: "neutral", endingStyle: "casual", emojiStyle: "minimal")
+        .fixture()
     }
 
     func loadRelationProfile() -> RelationProfile {
-        RelationProfile(partnerName: "partner", relationshipSummary: "girlfriend", cautionNotes: "")
+        .fixture()
     }
 }
 

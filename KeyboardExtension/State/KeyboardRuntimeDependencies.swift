@@ -1,4 +1,5 @@
 import Foundation
+import MoteKeyShared
 
 protocol LatestFrameLoading {
     func loadLatestFrameData() throws -> Data
@@ -16,7 +17,7 @@ protocol AskUserQuestionGenerating {
 protocol ReplyGenerating {
     func generateReplyCandidates(
         chatContext: String,
-        answers: [Int: String],
+        answers: [AnsweredQuestion],
         textStyleProfile: TextStyleProfile,
         relationProfile: RelationProfile
     ) async throws -> [ReplyCandidate]
