@@ -11,7 +11,8 @@ export function makeClient(apiKey: string): Anthropic {
 
 /** 使えない返事なら、理由を添えて1回だけ書き直させる。 */
 export async function run(client: Anthropic, task: Task, input: unknown): Promise<unknown> {
-  const material = JSON.stringify(input, null, 2);
+  // 字下げをすると、入れ子の深い入力が何千倍にもふくらみ、受け取る量の上限が効かなくなる。
+  const material = JSON.stringify(input);
   const first = await ask(client, task, material);
   const problem = first === null ? "決められた JSON の形で返す。" : task.problem(first);
   if (problem === null) return first;

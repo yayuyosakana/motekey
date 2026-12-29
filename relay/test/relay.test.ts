@@ -63,6 +63,13 @@ test("使える返事なら1回で終わる", async () => {
   assert.equal(sent.length, 1);
 });
 
+test("入れ子の深い入力でも、送る量がふくらまない", async () => {
+  const { client, sent } = fakeClaude({ text: chips("えー行く！", "店探しとく") });
+  const body = "[".repeat(2000) + "]".repeat(2000);
+  await run(client, tasks.reply, JSON.parse(body));
+  assert.equal(sent[0].length, body.length);
+});
+
 test("使えない返事は、1回だけ書き直させる", async () => {
   const good = { text: chips("えー行く！", "店探しとく") };
   const bad = [
