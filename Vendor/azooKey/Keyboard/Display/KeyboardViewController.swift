@@ -48,11 +48,14 @@ extension UIKeyboardType: @retroactive CustomDebugStringConvertible {
     }
 }
 
-final class KeyboardViewController: UIInputViewController {
+/// - note: モテキーでは`MoteKeyboardViewController`が継承して使う。
+class KeyboardViewController: UIInputViewController {
+    /// 変換候補の列とキーボードの上に載せる部品
+    static var hostExtension: KeyboardHostExtension?
     private static var keyboardViewHost: KeyboardHostingController<Keyboard>?
     private static var loadedInstanceCount: Int = 0
-    private static let action = KeyboardActionManager()
-    private static let variableStates = VariableStates(
+    static let action = KeyboardActionManager()
+    static let variableStates = VariableStates(
         clipboardHistoryManagerConfig: ClipboardHistoryManagerConfig(),
         tabManagerConfig: TabManagerConfig(),
         userDefaults: UserDefaults.standard,
@@ -65,6 +68,7 @@ final class KeyboardViewController: UIInputViewController {
             KeyboardView<AzooKeyKeyboardViewExtension>()
                 .themeEnvironment(theme)
                 .environment(\.userActionManager, KeyboardViewController.action)
+                .environment(\.keyboardHostExtension, KeyboardViewController.hostExtension)
                 .environmentObject(KeyboardViewController.variableStates)
         }
     }

@@ -17,6 +17,7 @@ public struct KeyboardView<Extension: ApplicationSpecificKeyboardViewExtension>:
 
     @Environment(Extension.Theme.self) private var theme
     @Environment(\.showMessage) private var showMessage
+    @Environment(\.keyboardHostExtension) private var hostExtension
     @EnvironmentObject private var variableStates: VariableStates
 
     private let defaultTab: KeyboardTab.ExistentialTab?
@@ -124,6 +125,8 @@ public struct KeyboardView<Extension: ApplicationSpecificKeyboardViewExtension>:
                             SupplementaryCandidateView<Extension>()
                         case let .reportSuggestion(content):
                             ReportSuggestionView<Extension>(content: content)
+                        case .hostPanel:
+                            hostExtension?.panel()
                         }
                     }
                     .frame(

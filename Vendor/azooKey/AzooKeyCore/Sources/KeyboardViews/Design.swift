@@ -207,6 +207,9 @@ public enum Design {
             return (vertical: 0.15, horizontal: 0.15)
         case .reportSuggestion:
             return (vertical: 0.2, horizontal: 0.2)
+        case .hostPanel:
+            // 高さは`upsideComponentHeight`で直接決める
+            return (vertical: 0, horizontal: 0)
         }
     }
 
@@ -214,7 +217,11 @@ public enum Design {
         _ component: UpsideComponent,
         context: KeyboardLayoutContext
     ) -> CGFloat {
-        Design.keyboardHeight(context: context, upsideComponent: component)
+        if case let .hostPanel(height) = component {
+            // 横向きでは画面が低いので、入力欄を隠さない高さに抑える
+            return layoutMode(context: context) == .phoneHorizontal ? min(height, 110) : height
+        }
+        return Design.keyboardHeight(context: context, upsideComponent: component)
             - Design.keyboardHeight(context: context, upsideComponent: nil)
     }
     /// バー部分の高さは`interfaceHeight`に基づいて決定する

@@ -25,6 +25,7 @@ private extension Equatable {
 struct ResultBar<Extension: ApplicationSpecificKeyboardViewExtension>: View {
     @Environment(Extension.Theme.self) private var theme
     @Environment(\.userActionManager) private var action
+    @Environment(\.keyboardHostExtension) private var hostExtension
     @EnvironmentObject private var variableStates: VariableStates
     @Binding private var isResultViewExpanded: Bool
     @State private var undoButtonAction: VariableStates.UndoAction?
@@ -60,9 +61,12 @@ struct ResultBar<Extension: ApplicationSpecificKeyboardViewExtension>: View {
                 HStack {
                     if displayTabBarButton {
                         tabBarButton
-                        if undoButtonAction != nil {
-                            Spacer()
-                        }
+                    }
+                    if let hostExtension {
+                        Spacer(minLength: 0)
+                        hostExtension.barAccessory()
+                    } else if displayTabBarButton && undoButtonAction != nil {
+                        Spacer()
                     }
                 }
                 .overlay {
@@ -157,6 +161,9 @@ struct ResultBar<Extension: ApplicationSpecificKeyboardViewExtension>: View {
                         .padding(.horizontal, 5)
                     }
                     .zIndex(0)
+                    if variableStates.resultModel.displayState == .predictions, let hostExtension {
+                        hostExtension.barAccessory()
+                    }
                     if variableStates.resultModel.displayState == .results {
                         // 候補を展開するボタン
                         Button {
@@ -213,20 +220,6 @@ struct ResultContextMenuView: View {
             Button("この候補の学習をリセットする", systemImage: "clear") {
                 action.notifyForgetCandidate(candidate, variableStates: variableStates)
             }
-        }
-        Section(SemiStaticStates.shared.hasFullAccess ? "フィードバックを送信" : "フルアクセスが必要です") {
-            Button("意図した変換ではない", systemImage: "exclamationmark.bubble") {
-                Task { @MainActor in
-                    await action.notifyReportWrongConversion(candidate, index: index, variableStates: variableStates)
-                }
-            }
-            .disabled(!SemiStaticStates.shared.hasFullAccess)
-            Button("欲しい変換がない", systemImage: "questionmark.bubble") {
-                Task { @MainActor in
-                    await action.notifyReportWrongConversion(candidate, index: index, variableStates: variableStates)
-                }
-            }
-            .disabled(!SemiStaticStates.shared.hasFullAccess)
         }
         #if DEBUG
         Button("デバッグ情報を表示する", systemImage: "ladybug.fill") {

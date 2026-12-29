@@ -14,6 +14,8 @@ public enum UpsideComponent: Equatable, Sendable {
     case search([ConverterBehaviorSemantics.ReplacementTarget])
     case supplementaryCandidates
     case reportSuggestion(ReportContent)
+    /// 組み込む側のアプリが出す部品（`KeyboardHostExtension.panel`）
+    case hostPanel(height: CGFloat)
 }
 
 public enum KeyboardTab: Equatable {

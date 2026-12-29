@@ -10,14 +10,18 @@ import Foundation
 import SwiftUI
 import SwiftUtils
 
-struct InKeyboardTextEditor: View {
-    init(text: Binding<String>, configuration: Configuration) {
+public struct InKeyboardTextEditor: View {
+    public init(text: Binding<String>, configuration: Configuration) {
         self._text = text
         self.configuration = configuration
     }
-    struct Configuration {
-        var backgroundColor: Color?
-        var font: UIFont?
+    public struct Configuration {
+        public var backgroundColor: Color?
+        public var font: UIFont?
+        public init(backgroundColor: Color? = nil, font: UIFont? = nil) {
+            self.backgroundColor = backgroundColor
+            self.font = font
+        }
     }
 
     private let configuration: Configuration
@@ -26,7 +30,7 @@ struct InKeyboardTextEditor: View {
     @State private var proxyWrapper = IKTextDocumentProxyWrapper()
     @Environment(\.userActionManager) private var action
 
-    var body: some View {
+    public var body: some View {
         TextViewWrapper(proxyWrapper: $proxyWrapper, text: $text, configuration: configuration)
             .onAppear {
                 action.setTextDocumentProxy(.ikTextFieldProxy(id, proxyWrapper.proxy))
@@ -34,6 +38,7 @@ struct InKeyboardTextEditor: View {
             }
             .onDisappear {
                 action.setTextDocumentProxy(.ikTextFieldProxy(id, nil))
+                action.setTextDocumentProxy(.preference(.main))
             }
             .onChange(of: proxyWrapper) { (_, newValue) in
                 action.setTextDocumentProxy(.ikTextFieldProxy(id, newValue.proxy))

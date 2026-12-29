@@ -113,26 +113,6 @@ final class KeyboardActionManager: UserActionManager, @unchecked Sendable {
         }
     }
 
-    @MainActor override func notifyReportWrongConversion(_ candidate: any ResultViewItemData, index: Int?, variableStates: VariableStates) async {
-        await handleReportWrongConversion(candidate, index: index, variableStates: variableStates)
-    }
-
-    @MainActor override func prepareReportSuggestion(candidate: any ResultViewItemData, index: Int, variableStates: VariableStates) {
-        handlePrepareReportSuggestion(candidate: candidate, index: index, variableStates: variableStates)
-    }
-
-    @MainActor override func reportSuggestion(_ content: ReportContent, variableStates: VariableStates) async -> Bool {
-        await handleReportSuggestion(content, variableStates: variableStates)
-    }
-
-    @MainActor override func presentReportDetail(_ content: ReportContent, variableStates: VariableStates) {
-        handlePresentReportDetail(content, variableStates: variableStates)
-    }
-
-    @MainActor override func dismissReportDetail(variableStates: VariableStates) {
-        handleDismissReportDetail(variableStates: variableStates)
-    }
-
     private func showResultView(variableStates: VariableStates) {
         variableStates.barState = .none
     }
