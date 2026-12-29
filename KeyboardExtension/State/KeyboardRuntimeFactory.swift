@@ -14,7 +14,7 @@ struct KeyboardRuntimeFactory {
         insertText: @escaping (String) -> Void,
         hasFullAccess: (() -> Bool)? = nil,
         requestScreenCaptureStart: (() -> Void)? = nil
-    ) -> AppState? {
+    ) -> AppState {
         let appGroupURL = FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: appGroupSuiteName)
             ?? FileManager.default.temporaryDirectory.appendingPathComponent("motekey-fallback", isDirectory: true)

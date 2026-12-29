@@ -21,18 +21,28 @@ final class AppStateFlowTests: XCTestCase {
         XCTAssertEqual(appState.tappedChipHistory, [first, second])
     }
 
-    func testInsertCandidateAndReturnToKeyboardMovesScreenToKeyboard() {
+    func testInsertChipKeepsStageOpenForNextChip() {
         let composeSpy = ComposeProxySpy()
         let appState = makeAppState(composeProxy: composeSpy)
         let candidate = ReplyCandidate(text: "candidate")
 
         appState.currentScreen = .stage
-        appState.insertCandidateAndReturnToKeyboard(candidate)
+        appState.insertChip(candidate)
 
-        XCTAssertEqual(appState.currentScreen, .keyboard)
-        XCTAssertEqual(appState.displayMode, .chip)
+        XCTAssertEqual(appState.currentScreen, .stage)
         XCTAssertEqual(appState.tappedChipHistory, [candidate])
         XCTAssertEqual(composeSpy.events, [.clearMarkedText, .insertText("candidate")])
+    }
+
+    func testCloseOnStageDiscardsCandidates() {
+        let appState = makeAppState()
+        appState.currentScreen = .stage
+        appState.generatedCandidates = [ReplyCandidate(text: "candidate")]
+
+        appState.close()
+
+        XCTAssertEqual(appState.currentScreen, .keyboard)
+        XCTAssertEqual(appState.generatedCandidates, [])
     }
 
     func testInsertChipWorksWhenComposeProxyIsOnlyRetainedByAppState() {
@@ -61,7 +71,7 @@ final class AppStateFlowTests: XCTestCase {
             }
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
 
         XCTAssertEqual(recorder.requestCount, 1)
     }
@@ -77,18 +87,18 @@ final class AppStateFlowTests: XCTestCase {
             }
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
 
         XCTAssertEqual(recorder.requestCount, 0)
     }
 
-    func testKeyboardTabCancelsAskUserAndClearsTemporaryState() async {
+    func testCloseCancelsAskUserAndClearsTemporaryState() async {
         let appState = makeAppState(
             visionExtractor: ImmediateVisionExtractor(context: "{\"chat_detected\":true}"),
             questionGenerator: ImmediateQuestionGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user screen should be visible") {
             appState.currentScreen == .askUser
         }
@@ -98,10 +108,9 @@ final class AppStateFlowTests: XCTestCase {
         appState.currentQuestionIndex = 2
         appState.chatContext = "temporary-context"
 
-        appState.handleBottomTabTap(.keyboard)
+        appState.close()
 
         XCTAssertEqual(appState.currentScreen, .keyboard)
-        XCTAssertEqual(appState.displayMode, .chip)
         XCTAssertEqual(appState.askUserQuestions, [])
         XCTAssertEqual(appState.askUserAnswers, [:])
         XCTAssertEqual(appState.currentQuestionIndex, 0)
@@ -118,12 +127,12 @@ final class AppStateFlowTests: XCTestCase {
         let previousCandidates = [ReplyCandidate(text: "old-candidate")]
         appState.generatedCandidates = previousCandidates
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user screen should be visible") {
             appState.currentScreen == .askUser
         }
 
-        appState.handleBottomTabTap(.keyboard)
+        appState.close()
 
         XCTAssertEqual(appState.currentScreen, .keyboard)
         XCTAssertEqual(appState.generatedCandidates, [])
@@ -132,13 +141,13 @@ final class AppStateFlowTests: XCTestCase {
         XCTAssertEqual(appState.currentQuestionIndex, 0)
     }
 
-    func testKeyboardTabDuringLoadingCancelsInflightAskUserTask() async {
+    func testCloseDuringLoadingCancelsInflightAskUserTask() async {
         let probe = CancellationProbe()
         let appState = makeAppState(
             visionExtractor: HangingVisionExtractor(probe: probe)
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         XCTAssertEqual(appState.currentScreen, .loading)
 
         for _ in 0..<50 {
@@ -150,10 +159,9 @@ final class AppStateFlowTests: XCTestCase {
         let startedCount = await probe.startedCount()
         XCTAssertGreaterThan(startedCount, 0)
 
-        appState.handleBottomTabTap(.keyboard)
+        appState.close()
 
         XCTAssertEqual(appState.currentScreen, .keyboard)
-        XCTAssertEqual(appState.displayMode, .chip)
         XCTAssertEqual(appState.askUserQuestions, [])
         XCTAssertEqual(appState.askUserAnswers, [:])
         XCTAssertEqual(appState.currentQuestionIndex, 0)
@@ -176,7 +184,7 @@ final class AppStateFlowTests: XCTestCase {
             questionGenerator: FailingQuestionGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
 
         await waitUntil("question generation failure should still open ask-user") {
             appState.currentScreen == .askUser && !appState.isAIProcessing
@@ -195,7 +203,7 @@ final class AppStateFlowTests: XCTestCase {
             questionGenerator: MissingAPIKeyQuestionGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
 
         await waitUntil("missing api key should show fallback") {
             appState.currentScreen == .fallback && !appState.isAIProcessing
@@ -214,7 +222,7 @@ final class AppStateFlowTests: XCTestCase {
             questionGenerator: RateLimitedQuestionGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
 
         await waitUntil("rate-limited question generation should still open ask-user") {
             appState.currentScreen == .askUser && !appState.isAIProcessing
@@ -229,7 +237,7 @@ final class AppStateFlowTests: XCTestCase {
     func testRateLimitedVisionExtractionShowsFallbackInsteadOfInventingContext() async {
         let appState = makeAppState(visionExtractor: RateLimitedVisionExtractor())
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("rate-limited vision extraction should show fallback") {
             appState.currentScreen == .fallback && !appState.isAIProcessing
         }
@@ -245,7 +253,7 @@ final class AppStateFlowTests: XCTestCase {
         """
         let appState = makeAppState(visionExtractor: ImmediateVisionExtractor(context: context))
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("toilet-paper message should open ask-user") {
             appState.currentScreen == .askUser
         }
@@ -261,7 +269,7 @@ final class AppStateFlowTests: XCTestCase {
         let generator = ScriptedReplyGenerator(failuresBeforeSuccess: 0)
         let appState = makeAppState(replyGenerator: generator)
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user should be shown") { appState.currentScreen == .askUser }
         appState.selectOption("a")
         appState.selectOption("b")
@@ -282,7 +290,7 @@ final class AppStateFlowTests: XCTestCase {
         let generator = ScriptedReplyGenerator(failuresBeforeSuccess: 1)
         let appState = makeAppState(replyGenerator: generator)
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user should be shown") { appState.currentScreen == .askUser }
         answerAllQuestions(appState)
         await waitUntil("failed reply should show fallback, not canned text") {
@@ -306,7 +314,7 @@ final class AppStateFlowTests: XCTestCase {
             replyGenerator: ImmediateReplyGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("missing frame should show fallback") {
             appState.currentScreen == .fallback && !appState.isAIProcessing
         }
@@ -331,7 +339,7 @@ final class AppStateFlowTests: XCTestCase {
             replyGenerator: ImmediateReplyGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("missing frame should show fallback") {
             appState.currentScreen == .fallback && !appState.isAIProcessing
         }
@@ -355,7 +363,7 @@ final class AppStateFlowTests: XCTestCase {
             replyGenerator: FailingReplyGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("missing frame should show fallback") {
             appState.currentScreen == .fallback && !appState.isAIProcessing
         }
@@ -387,7 +395,7 @@ final class AppStateFlowTests: XCTestCase {
             replyGenerator: OrderedReplyGenerator(candidates: expected)
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user should be shown before answering") {
             appState.currentScreen == .askUser
         }
@@ -409,7 +417,7 @@ final class AppStateFlowTests: XCTestCase {
             questionGenerator: ImmediateQuestionGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user should be shown") {
             appState.currentScreen == .askUser
         }
@@ -417,7 +425,7 @@ final class AppStateFlowTests: XCTestCase {
         let initialQuestions = appState.askUserQuestions
         let initialIndex = appState.currentQuestionIndex
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
 
         XCTAssertEqual(appState.currentScreen, .askUser)
         XCTAssertEqual(appState.askUserQuestions, initialQuestions)
@@ -431,7 +439,7 @@ final class AppStateFlowTests: XCTestCase {
             questionGenerator: ImmediateQuestionGenerator()
         )
 
-        appState.handleBottomTabTap(.moteAI)
+        appState.startMoteAI()
         await waitUntil("ask-user should be shown") {
             appState.currentScreen == .askUser
         }
@@ -442,21 +450,6 @@ final class AppStateFlowTests: XCTestCase {
         XCTAssertEqual(appState.currentQuestionIndex, 0)
         XCTAssertEqual(appState.currentScreen, .askUser)
         XCTAssertFalse(appState.isAIProcessing)
-    }
-
-    func testFullTextTabIsBlockedWhileAskUserOrLoading() {
-        let appState = makeAppState()
-        appState.generatedCandidates = [ReplyCandidate(text: "candidate")]
-
-        appState.currentScreen = .askUser
-        appState.handleBottomTabTap(.fullText)
-        XCTAssertFalse(appState.canOpenFullText)
-        XCTAssertEqual(appState.currentScreen, .askUser)
-
-        appState.currentScreen = .loading
-        appState.handleBottomTabTap(.fullText)
-        XCTAssertFalse(appState.canOpenFullText)
-        XCTAssertEqual(appState.currentScreen, .loading)
     }
 
     private func answerAllQuestions(_ appState: AppState) {

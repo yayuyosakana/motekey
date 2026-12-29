@@ -5,7 +5,6 @@ import Combine
 final class AppState: ObservableObject {
 
     @Published var currentScreen: KbdScreen = .keyboard
-    @Published var displayMode: DisplayMode = .chip
 
     @Published var isAIProcessing = false
     @Published var fallbackReason: FallbackReason = .none
@@ -71,18 +70,22 @@ final class AppState: ObservableObject {
         generationTask?.cancel()
     }
 
-    func handleBottomTabTap(_ tab: BottomTab) {
-        switch tab {
-        case .moteAI:
-            guard currentScreen != .askUser else { return }
-            startAskUserFlow()
-        case .keyboard:
-            switchToKeyboardAndCancelAskUserIfNeeded()
-        case .fullText:
-            guard canOpenFullText else { return }
-            displayMode = .fullText
-            transition(to: .fullText)
-        }
+    /// `mote+AI` ボタン。
+    func startMoteAI() {
+        guard currentScreen != .askUser else { return }
+        startAskUserFlow()
+    }
+
+    /// AI の画面を閉じる。途中の質問・回答・候補・通信はすべて破棄する。
+    func close() {
+        cancelAskUserFlow()
+        generatedCandidates = []
+        tappedChipHistory = []
+        transition(to: .keyboard)
+    }
+
+    var currentQuestion: AskUserQuestion? {
+        askUserQuestions.indices.contains(currentQuestionIndex) ? askUserQuestions[currentQuestionIndex] : nil
     }
 
     func selectOption(_ value: String) {
@@ -104,22 +107,6 @@ final class AppState: ObservableObject {
         tappedChipHistory.append(candidate)
     }
 
-    /// 候補を選択したら、入力欄へ挿入して通常キーボード面へ戻す。
-    func insertCandidateAndReturnToKeyboard(_ candidate: ReplyCandidate) {
-        insertChip(candidate)
-        displayMode = .chip
-        transition(to: .keyboard)
-    }
-
-    func showStage() {
-        guard !generatedCandidates.isEmpty else {
-            transition(to: .keyboard)
-            return
-        }
-        displayMode = .chip
-        transition(to: .stage)
-    }
-
     func retryFromFallback() {
         guard currentScreen == .fallback else { return }
 
@@ -127,7 +114,7 @@ final class AppState: ObservableObject {
         if hasAnsweredAllQuestions {
             startReplyGeneration()
         } else {
-            handleBottomTabTap(.moteAI)
+            startMoteAI()
         }
     }
 
@@ -150,49 +137,13 @@ final class AppState: ObservableObject {
         }
     }
 
-    func closeFallback() {
-        guard currentScreen == .fallback else { return }
-        manualFallbackInput = ""
-        manualFallbackValidationMessage = nil
-        switchToKeyboardAndCancelAskUserIfNeeded()
-    }
-
     func retryAfterPermissionGrant() {
         guard currentScreen == .permissionBlock else { return }
-        handleBottomTabTap(.moteAI)
-    }
-
-    func closePermissionBlock() {
-        guard currentScreen == .permissionBlock else { return }
-        permissionIssue = .none
-        switchToKeyboardAndCancelAskUserIfNeeded()
-    }
-
-    func resetAll() {
-        generationTask?.cancel()
-        generationTask = nil
-
-        isAIProcessing = false
-        fallbackReason = .none
-        fallbackDetailMessage = nil
-        permissionIssue = .none
-        manualFallbackInput = ""
-        manualFallbackValidationMessage = nil
-
-        chatContext = ""
-        askUserQuestions = []
-        askUserAnswers = [:]
-        currentQuestionIndex = 0
-
-        generatedCandidates = []
-        tappedChipHistory = []
-
-        displayMode = .chip
-        currentScreen = .keyboard
+        startMoteAI()
     }
 
     /// `mote+AI` 質問フローを中断し、ローカル状態と in-flight Task を破棄する。
-    func cancelAskUserFlow() {
+    private func cancelAskUserFlow() {
         generationTask?.cancel()
         generationTask = nil
         flowID = UUID()
@@ -208,20 +159,6 @@ final class AppState: ObservableObject {
         manualFallbackInput = ""
         manualFallbackValidationMessage = nil
 
-        displayMode = .chip
-    }
-
-    var canOpenFullText: Bool {
-        !generatedCandidates.isEmpty && currentScreen != .askUser && currentScreen != .loading
-    }
-
-    /// `キーボード` タブがアクティブ表示される条件（通常キーボード/ステージ）。
-    var isKeyboardTabActive: Bool {
-        currentScreen == .keyboard || currentScreen == .stage
-    }
-
-    var isFullTextTabActive: Bool {
-        currentScreen == .fullText
     }
 
     private func startAskUserFlow() {
@@ -261,21 +198,6 @@ final class AppState: ObservableObject {
         generationTask = Task { [weak self] in
             await self?.runReplyGeneration(flowID: activeFlowID)
         }
-    }
-
-    private func switchToKeyboardAndCancelAskUserIfNeeded() {
-        let shouldCancelAskUserFlow = currentScreen == .askUser
-            || currentScreen == .loading
-            || currentScreen == .fallback
-            || currentScreen == .permissionBlock
-
-        if shouldCancelAskUserFlow {
-            cancelAskUserFlow()
-            transition(to: .keyboard)
-            return
-        }
-        displayMode = .chip
-        transition(to: generatedCandidates.isEmpty ? .keyboard : .stage)
     }
 
     private func transition(to next: KbdScreen) {
@@ -436,7 +358,6 @@ final class AppState: ObservableObject {
             if Task.isCancelled || self.flowID != flowID { return }
 
             generatedCandidates = candidates
-            displayMode = .chip
             isAIProcessing = false
             fallbackReason = .none
             fallbackDetailMessage = nil
@@ -457,7 +378,6 @@ final class AppState: ObservableObject {
             askUserQuestions = questions
             askUserAnswers = [:]
             currentQuestionIndex = 0
-            displayMode = .chip
             manualFallbackInput = ""
             manualFallbackValidationMessage = nil
             isAIProcessing = false

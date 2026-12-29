@@ -1,27 +1,13 @@
 import Foundation
 
-/// キーボード拡張内の主状態。
+/// AI の画面の状態。`keyboard` は AI の画面を出していない状態。
 enum KbdScreen: Equatable {
     case keyboard
     case askUser
     case loading
     case stage
-    case fullText
     case fallback
     case permissionBlock
-}
-
-/// 下部タブの表示モード。
-enum DisplayMode: Equatable {
-    case chip
-    case fullText
-}
-
-/// 下部タブ操作。
-enum BottomTab {
-    case moteAI
-    case keyboard
-    case fullText
 }
 
 enum FallbackReason: Equatable {

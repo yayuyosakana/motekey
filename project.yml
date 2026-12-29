@@ -10,14 +10,16 @@ configs:
 packages:
   MoteKeyBootstrap:
     path: .
+  AzooKeyCore:
+    path: Vendor/azooKey/AzooKeyCore
   AzooKeyKanaKanjiConverter:
     url: https://github.com/azooKey/AzooKeyKanaKanjiConverter
-    revision: fb11f1da84af322adec8a1b45888dc4a6d87e328
+    revision: 93766c46e31fa6a18b7ced49dab31337780f6f45   # AzooKeyCore/Package.swift と同じにする
 
 settings:
   base:
     SWIFT_VERSION: 5.10
-    IPHONEOS_DEPLOYMENT_TARGET: 17.0
+    IPHONEOS_DEPLOYMENT_TARGET: 17.6
     CURRENT_PROJECT_VERSION: 1
     MARKETING_VERSION: 0.1.0
     DEVELOPMENT_TEAM: 8UJ935UBJ3
@@ -26,7 +28,7 @@ targets:
   MoteKeyHostApp:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "17.6"
     configFiles:
       Debug: Config/Secrets.xcconfig
       Release: Config/Secrets.xcconfig
@@ -45,6 +47,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.motekey.app
+        CODE_SIGN_ENTITLEMENTS: HostApp/MoteKeyHostApp.entitlements
         INFOPLIST_FILE: App/Info.plist
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
@@ -52,7 +55,7 @@ targets:
   MoteKeyKeyboardExtension:
     type: app-extension
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "17.6"
     configFiles:
       Debug: Config/Secrets.xcconfig
       Release: Config/Secrets.xcconfig
@@ -60,9 +63,10 @@ targets:
       - path: Keyboard
       - path: KeyboardExtension
         excludes:
-          - Services/README.md
-          - State/README.md
-          - UI/README.md
+          - "**/README.md"
+          - "*.entitlements"
+      - path: Vendor/azooKey/Keyboard
+      - path: Vendor/azooKey/Resources
     dependencies:
       - package: MoteKeyBootstrap
         product: MoteKeyConfig
@@ -70,9 +74,20 @@ targets:
         product: MoteKeyShared
       - package: AzooKeyKanaKanjiConverter
         product: KanaKanjiConverterModuleWithDefaultDictionary
+      - package: AzooKeyKanaKanjiConverter
+        product: SwiftUtils
+      - package: AzooKeyCore
+        product: AzooKeyUtils
+      - package: AzooKeyCore
+        product: KeyboardViews
+      - package: AzooKeyCore
+        product: KeyboardExtensionUtils
+      - package: AzooKeyCore
+        product: CustardKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.motekey.app.keyboard
+        CODE_SIGN_ENTITLEMENTS: KeyboardExtension/MoteKeyKeyboardExtension.entitlements
         INFOPLIST_FILE: Keyboard/Info.plist
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
@@ -81,7 +96,7 @@ targets:
   MoteKeyBroadcastExtension:
     type: app-extension
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "17.6"
     configFiles:
       Debug: Config/Secrets.xcconfig
       Release: Config/Secrets.xcconfig
@@ -93,6 +108,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.motekey.app.broadcast
+        CODE_SIGN_ENTITLEMENTS: BroadcastExtension/MoteKeyBroadcastExtension.entitlements
         INFOPLIST_FILE: BroadcastExtension/Info.plist
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
