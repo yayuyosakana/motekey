@@ -9,6 +9,7 @@ on:
       - "Config/**"
       - "HostApp/**"
       - "KeyboardExtension/**"
+      - "relay/**"
       - "Shared/**"
       - "Tests/**"
       - "Makefile"
@@ -23,6 +24,7 @@ on:
       - "Config/**"
       - "HostApp/**"
       - "KeyboardExtension/**"
+      - "relay/**"
       - "Shared/**"
       - "Tests/**"
       - "Makefile"
@@ -50,3 +52,18 @@ jobs:
 
       - name: Run bootstrap checks
         run: make bootstrap-check
+
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: relay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm test

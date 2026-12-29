@@ -9,57 +9,50 @@
 /* Begin PBXBuildFile section */
 		02C4F326433B43FA7D7085BF /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7247158F3290EF376E6091B7 /* AppState.swift */; };
 		02D39FFD165DB73FCBB9094B /* NearbyAnniversaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EEBFF4AFF21CF3E6282587E /* NearbyAnniversaries.swift */; };
-		131A24937C4AB4390ADA4257 /* GeminiTextHabitAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6019A2A49896E90065B3A5B /* GeminiTextHabitAnalyzer.swift */; };
+		02F61890AC41E0305AF1CD58 /* LiveConversionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 087AC587F41322D7ED42C63E /* LiveConversionManager.swift */; };
+		0839EC0ABA83969F617A0DB9 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9AF8FEC663FDD20FEFAA50E9 /* Localizable.xcstrings */; };
+		0DBA6398750DE7D4F11B0476 /* KeyboardExtensionUtils in Frameworks */ = {isa = PBXBuildFile; productRef = 9E79E16D67EA147E447A4433 /* KeyboardExtensionUtils */; };
+		14AD8C128F414376CA4D1F44 /* Designs.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CAFE861066C65694BB12B545 /* Designs.xcassets */; };
 		14B6A92AC37E015B1AB64EE6 /* MoteKeyKeyboardExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA6B9A8A6994BC85642F731B /* MoteKeyKeyboardExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		23DEE0ED153D9C03BF743E6F /* GeminiWireModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC652C88FE82FE2D49CA8C20 /* GeminiWireModels.swift */; };
+		15CC033C300BE4A8D65BB670 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704DA19DCDAA4E935E45C9CC /* KeyboardViewController.swift */; };
 		26DCA6B75147D3CCF78141BF /* HostRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43F56473FE5DB84C06CD9F9 /* HostRootView.swift */; };
-		2864E128D41A3C7EED27E1CD /* MoteKeyConfig in Frameworks */ = {isa = PBXBuildFile; productRef = FC04B23326C9275B2B134229 /* MoteKeyConfig */; };
+		2864E128D41A3C7EED27E1CD /* MoteKeyShared in Frameworks */ = {isa = PBXBuildFile; productRef = 6B188CDC61214F635700A834 /* MoteKeyShared */; };
+		2A81FE199668392151BA9D5D /* TextHabitAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69A272B8BE86558C6F1DFF6 /* TextHabitAnalyzer.swift */; };
 		2C8D00C101C7C971823827F0 /* KeyboardRuntimeFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07EEED8DBDEF81C1790F3CE /* KeyboardRuntimeFactory.swift */; };
-		359336A3D22E86F9057C2F20 /* MoteKeyShared in Frameworks */ = {isa = PBXBuildFile; productRef = 2D40218C9B63C63AC6013974 /* MoteKeyShared */; };
-		3DDF503BD4A61E31E028E07D /* AzooKeyConversionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFA7A121958F29257FC1D642 /* AzooKeyConversionEngine.swift */; };
-		3E9730292141E8F4666D8446 /* AskUserLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA60E0711435F9E5A9EE3678 /* AskUserLayerView.swift */; };
-		404CD1971D4F4AC34E02D0EE /* ScreenCaptureStarter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3628AA8A121A407A4BCC2538 /* ScreenCaptureStarter.swift */; };
-		52FE37386B528BC44C86BE23 /* GeminiPromptFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001DE8F8F2EE27E447BF42FC /* GeminiPromptFactory.swift */; };
+		31050A310E010F7D45C33CBC /* MoteKeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2283482A3A597F00AB07022B /* MoteKeyboardViewController.swift */; };
+		3A2E07696837A4705723BB41 /* CustardKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4B05A337944F758E7E98101 /* CustardKit */; };
+		3A870505CE089E41AA92256E /* AzooKeyComposeProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1017AB3E5D92C1CC55250EB1 /* AzooKeyComposeProxy.swift */; };
+		3DFBF43087B82CA2F5AA57DF /* PredictionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58582F0F7A5E048AE00E6423 /* PredictionManager.swift */; };
 		574746A1651C0E87835CE848 /* S004PermissionGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1232E27569BFD411266C82A4 /* S004PermissionGuideView.swift */; };
-		5B73578457BA426E03046D9B /* BroadcastPickerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FEA18218BC017EEA87CFF06 /* BroadcastPickerButton.swift */; };
 		5C18EE2A9C85531AC6C777CA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7BEB7BA3149C72243CBB355 /* Assets.xcassets */; };
-		5FABC3DE462222197EDAECCB /* MoteKeyShared in Frameworks */ = {isa = PBXBuildFile; productRef = 6B188CDC61214F635700A834 /* MoteKeyShared */; };
+		5FABC3DE462222197EDAECCB /* KanaKanjiConverterModuleWithDefaultDictionary in Frameworks */ = {isa = PBXBuildFile; productRef = 74F071925816EB662923BE77 /* KanaKanjiConverterModuleWithDefaultDictionary */; };
 		5FACBDD280BBA13DB1986FA8 /* HostCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05398030D640614AC87A7013 /* HostCopy.swift */; };
-		6823B511031F17D616C9C364 /* GeminiKeyboardRuntimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B120FFAAC5AFC2A8A10199D /* GeminiKeyboardRuntimeService.swift */; };
-		71DD9E5E386BECD68EBC2688 /* KeyboardRuntimePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93EA651B4D355D9939C9C0AE /* KeyboardRuntimePreview.swift */; };
-		73D3F863A473195080198C5D /* MoteKeyBroadcastExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DC50736643CE5BEA76FB727D /* MoteKeyBroadcastExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		75A06C367C1378B64A228CFC /* MockKeyboardRuntimeServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E672EC45EDB5AFEF411E6A8D /* MockKeyboardRuntimeServices.swift */; };
-		7E95893C5250D1BF779D95B7 /* StageLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C852608CF0EDE5E563879E9 /* StageLayerView.swift */; };
-		8698DA76A8E99C0C2E5FA927 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7EABFABF1D89FE123743884 /* KeyboardViewController.swift */; };
-		88E3CC01427F9F578A3F3B71 /* JapaneseKeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6140A2E47E05CA069B810542 /* JapaneseKeyboardView.swift */; };
+		6B49FE48B77DB90EB784FA85 /* AzooKeyUtils in Frameworks */ = {isa = PBXBuildFile; productRef = 2F0392931BBA254F6DE3072C /* AzooKeyUtils */; };
 		88E47A3CBC8A457D1CCB9C7D /* RuntimeAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70673C4CD53D4B13C71614A8 /* RuntimeAdapters.swift */; };
-		89FC7121A20AF2E0785B48AC /* KeyboardRuntimeRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566E7BE39277241E4BE5462A /* KeyboardRuntimeRootView.swift */; };
-		8B991F310B44A4CA1C85D98A /* BottomActionBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB18FE7D6AE7C422C81FEE6 /* BottomActionBarView.swift */; };
-		8C2E4DAF1F19416306EBCD16 /* FallbackLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74936D293FBF1191A5A57E4A /* FallbackLayerView.swift */; };
+		89F1723E08B6D44B9800F83A /* MotePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C4C25307C49685FCCCCCF93 /* MotePanelView.swift */; };
 		8EEB91A2A03302325DD3B7A7 /* KeyboardRuntimeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F317BBBCA0FCBCA83CB37C /* KeyboardRuntimeModels.swift */; };
-		A142549AC4B9BF34787D35EE /* LoadingVeilView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD730737AC471A03359C87B /* LoadingVeilView.swift */; };
+		A3C78415334F30E16752BEE4 /* RelayInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 065A391827567EC89948A133 /* RelayInput.swift */; };
 		A3DE380CA204B072636D17B9 /* HostHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFD0884B9EC66DEBF0C0D586 /* HostHaptics.swift */; };
-		A79F10D715D2A0F0D787F7F5 /* PermissionBlockLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376F2C59EC59D26E4157FF75 /* PermissionBlockLayerView.swift */; };
-		AB575F4C8FC5142D292398EC /* GeminiJSONExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8098B8C397722963116D092 /* GeminiJSONExtractor.swift */; };
-		AF08D2E08676ED42254A0EE1 /* MoteKeyShared in Frameworks */ = {isa = PBXBuildFile; productRef = 47AB38A8576A780CEFF8A36E /* MoteKeyShared */; };
-		B57320ABE7A8203FCAED5BA0 /* KeyboardRuntimeInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7F1D3BC26E85DC4F5A2F2F /* KeyboardRuntimeInstaller.swift */; };
-		B58995679FEFD7C1B5AE2E84 /* KanaKanjiConverterModuleWithDefaultDictionary in Frameworks */ = {isa = PBXBuildFile; productRef = 74F071925816EB662923BE77 /* KanaKanjiConverterModuleWithDefaultDictionary */; };
+		B08BF1ECD0B81B4B61DCD432 /* AzooKeyIcon-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = BFA448FF9499404F4E1246A2 /* AzooKeyIcon-Regular.otf */; };
+		B58995679FEFD7C1B5AE2E84 /* SwiftUtils in Frameworks */ = {isa = PBXBuildFile; productRef = 5D78DC05ED3FB3E29038DEA9 /* SwiftUtils */; };
 		B6E1E5A613C17E47B8016AB5 /* HostAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F548042145782B37DE53787 /* HostAppState.swift */; };
-		B89B8CE4246814FD72BD511E /* FullTextLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0640DBDAE90B88625DED7BCF /* FullTextLayerView.swift */; };
+		BA01857DA0F3C5DC909DF794 /* KeyboardActionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 122BCA6FB2D980AA6D518F06 /* KeyboardActionManager.swift */; };
 		C28BF1B9443C0A35FAD1CE6B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FF9C62285BE05E076141D5F9 /* Assets.xcassets */; };
 		C290D3C3CFA18A0F7CE674BB /* MonthDayPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D64110A80A33208DAB1DC4 /* MonthDayPicker.swift */; };
+		C52B011D3E4F7D32D488E7B6 /* FlowFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = A224173039CBDB67EB4F1670 /* FlowFailure.swift */; };
 		C903EF962E087C1DD9A2C073 /* CheckmarkAnimationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50FFE20D281819CE2A6E0C5E /* CheckmarkAnimationView.swift */; };
-		CC16AF4FC0ADD752362A4A27 /* JapaneseInputCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B429726E1C2D407CF3C8E7C3 /* JapaneseInputCore.swift */; };
-		D1D06B57953FD50997B57FBB /* KeyboardRuntimeHostContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C4AA163645EA19884209E5 /* KeyboardRuntimeHostContext.swift */; };
+		CEC96CD12F79CBD00216C842 /* RelayReplyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4A45C9F265DA45292C3397 /* RelayReplyService.swift */; };
 		D336A21871EE18E987D25830 /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1732A03B2D73B33CE2F6D425 /* AppGroupStore.swift */; };
 		D559F39217033E8BACC4C731 /* S003RelationFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17A86C22817AF1CE31E70E8 /* S003RelationFlowView.swift */; };
+		D63273653C810B8DE08EFCEF /* InputManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88C63973489C9ABE802F0AAB /* InputManager.swift */; };
 		DDF8EA72A7F7EA2138FEFEDF /* MoteKeyHostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D8A5CE66D1CB0EE7D39CD77 /* MoteKeyHostApp.swift */; };
 		E8F690CDDD2E3F10073C2C31 /* S001HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 096E49424FBD8ABE6BEBF1F0 /* S001HomeView.swift */; };
+		E9FF3B471A0AF58890967486 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 91E67F7C31766511921FF350 /* InfoPlist.xcstrings */; };
 		EE46C5EF878715C5EC35942D /* S002TextHabitFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B58EB4CF1D06D3A1A0E7E68 /* S002TextHabitFlowView.swift */; };
 		EE83A928D55C44DFAB8191E9 /* HostRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D81C8633B442D77F17B54D /* HostRoute.swift */; };
 		F3CC0098E9F9E6630C5B6982 /* KeyboardRuntimeDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B91D0177F95008793BEF8BF /* KeyboardRuntimeDependencies.swift */; };
-		F4E2D9DD1A2A7E196331FEAB /* SampleHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4507901832A89C26BCE1FD6 /* SampleHandler.swift */; };
-		FD9BE0AAEDDC652E0B2881C9 /* MoteKeyConfig in Frameworks */ = {isa = PBXBuildFile; productRef = B378E91399A97997473574F5 /* MoteKeyConfig */; };
+		F440C541032BFFA02FD47B43 /* KeyboardViews in Frameworks */ = {isa = PBXBuildFile; productRef = E6EF97B0934ADE6C5597649B /* KeyboardViews */; };
+		FD9BE0AAEDDC652E0B2881C9 /* MoteKeyShared in Frameworks */ = {isa = PBXBuildFile; productRef = 47AB38A8576A780CEFF8A36E /* MoteKeyShared */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,13 +62,6 @@
 			proxyType = 1;
 			remoteGlobalIDString = 198A79ED80C16B154A1ED77F;
 			remoteInfo = MoteKeyKeyboardExtension;
-		};
-		F2CD9DF6B9FF272FCBAFD278 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 402C5706A56F0A0DCB927F2B /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 69B7D1C955DCF85FBF63C9E7;
-			remoteInfo = MoteKeyBroadcastExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -87,7 +73,6 @@
 			dstSubfolderSpec = 13;
 			files = (
 				14B6A92AC37E015B1AB64EE6 /* MoteKeyKeyboardExtension.appex in Embed Foundation Extensions */,
-				73D3F863A473195080198C5D /* MoteKeyBroadcastExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -95,60 +80,49 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		001DE8F8F2EE27E447BF42FC /* GeminiPromptFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiPromptFactory.swift; sourceTree = "<group>"; };
 		0238810FF47AAA9E5921E775 /* MoteKeyHostApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MoteKeyHostApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		03D81C8633B442D77F17B54D /* HostRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostRoute.swift; sourceTree = "<group>"; };
 		05398030D640614AC87A7013 /* HostCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostCopy.swift; sourceTree = "<group>"; };
-		0640DBDAE90B88625DED7BCF /* FullTextLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullTextLayerView.swift; sourceTree = "<group>"; };
+		065A391827567EC89948A133 /* RelayInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayInput.swift; sourceTree = "<group>"; };
+		087AC587F41322D7ED42C63E /* LiveConversionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversionManager.swift; sourceTree = "<group>"; };
 		096E49424FBD8ABE6BEBF1F0 /* S001HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S001HomeView.swift; sourceTree = "<group>"; };
+		1017AB3E5D92C1CC55250EB1 /* AzooKeyComposeProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AzooKeyComposeProxy.swift; sourceTree = "<group>"; };
 		10F317BBBCA0FCBCA83CB37C /* KeyboardRuntimeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeModels.swift; sourceTree = "<group>"; };
+		122BCA6FB2D980AA6D518F06 /* KeyboardActionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardActionManager.swift; sourceTree = "<group>"; };
 		1232E27569BFD411266C82A4 /* S004PermissionGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S004PermissionGuideView.swift; sourceTree = "<group>"; };
 		14D64110A80A33208DAB1DC4 /* MonthDayPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthDayPicker.swift; sourceTree = "<group>"; };
 		1732A03B2D73B33CE2F6D425 /* AppGroupStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroupStore.swift; sourceTree = "<group>"; };
 		1D8A5CE66D1CB0EE7D39CD77 /* MoteKeyHostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoteKeyHostApp.swift; sourceTree = "<group>"; };
-		2C852608CF0EDE5E563879E9 /* StageLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageLayerView.swift; sourceTree = "<group>"; };
+		2283482A3A597F00AB07022B /* MoteKeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoteKeyboardViewController.swift; sourceTree = "<group>"; };
+		2C4C25307C49685FCCCCCF93 /* MotePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotePanelView.swift; sourceTree = "<group>"; };
 		2F548042145782B37DE53787 /* HostAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostAppState.swift; sourceTree = "<group>"; };
-		3628AA8A121A407A4BCC2538 /* ScreenCaptureStarter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureStarter.swift; sourceTree = "<group>"; };
-		376F2C59EC59D26E4157FF75 /* PermissionBlockLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionBlockLayerView.swift; sourceTree = "<group>"; };
-		4B748C8218BD52FAFEE59AC1 /* MoteKeyBroadcastExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MoteKeyBroadcastExtension.entitlements; sourceTree = "<group>"; };
-		4D7F1D3BC26E85DC4F5A2F2F /* KeyboardRuntimeInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeInstaller.swift; sourceTree = "<group>"; };
+		3A4A45C9F265DA45292C3397 /* RelayReplyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayReplyService.swift; sourceTree = "<group>"; };
 		50FFE20D281819CE2A6E0C5E /* CheckmarkAnimationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckmarkAnimationView.swift; sourceTree = "<group>"; };
-		566E7BE39277241E4BE5462A /* KeyboardRuntimeRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeRootView.swift; sourceTree = "<group>"; };
-		59C4AA163645EA19884209E5 /* KeyboardRuntimeHostContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeHostContext.swift; sourceTree = "<group>"; };
-		6140A2E47E05CA069B810542 /* JapaneseKeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JapaneseKeyboardView.swift; sourceTree = "<group>"; };
+		58582F0F7A5E048AE00E6423 /* PredictionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PredictionManager.swift; sourceTree = "<group>"; };
 		6B58EB4CF1D06D3A1A0E7E68 /* S002TextHabitFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S002TextHabitFlowView.swift; sourceTree = "<group>"; };
+		704DA19DCDAA4E935E45C9CC /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		70673C4CD53D4B13C71614A8 /* RuntimeAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeAdapters.swift; sourceTree = "<group>"; };
 		7247158F3290EF376E6091B7 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
-		74936D293FBF1191A5A57E4A /* FallbackLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FallbackLayerView.swift; sourceTree = "<group>"; };
 		767B25ECAE4C11BE470D3B6D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		7B120FFAAC5AFC2A8A10199D /* GeminiKeyboardRuntimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiKeyboardRuntimeService.swift; sourceTree = "<group>"; };
-		7DD730737AC471A03359C87B /* LoadingVeilView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingVeilView.swift; sourceTree = "<group>"; };
 		7EEBFF4AFF21CF3E6282587E /* NearbyAnniversaries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyAnniversaries.swift; sourceTree = "<group>"; };
-		7FEA18218BC017EEA87CFF06 /* BroadcastPickerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroadcastPickerButton.swift; sourceTree = "<group>"; };
+		88C63973489C9ABE802F0AAB /* InputManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputManager.swift; sourceTree = "<group>"; };
 		8B91D0177F95008793BEF8BF /* KeyboardRuntimeDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeDependencies.swift; sourceTree = "<group>"; };
-		8DB18FE7D6AE7C422C81FEE6 /* BottomActionBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomActionBarView.swift; sourceTree = "<group>"; };
-		93EA651B4D355D9939C9C0AE /* KeyboardRuntimePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimePreview.swift; sourceTree = "<group>"; };
+		91E67F7C31766511921FF350 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		9AF8FEC663FDD20FEFAA50E9 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A07EEED8DBDEF81C1790F3CE /* KeyboardRuntimeFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRuntimeFactory.swift; sourceTree = "<group>"; };
-		A0B93632C1A8FAECC0E79756 /* MoteKeyKeyboardExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MoteKeyKeyboardExtension.entitlements; sourceTree = "<group>"; };
 		A17A86C22817AF1CE31E70E8 /* S003RelationFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = S003RelationFlowView.swift; sourceTree = "<group>"; };
-		A6019A2A49896E90065B3A5B /* GeminiTextHabitAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTextHabitAnalyzer.swift; sourceTree = "<group>"; };
+		A224173039CBDB67EB4F1670 /* FlowFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowFailure.swift; sourceTree = "<group>"; };
 		AA6B9A8A6994BC85642F731B /* MoteKeyKeyboardExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MoteKeyKeyboardExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		B374F611E8E41E90B8418599 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B389CA7AEB2673E63901EEB8 /* MoteKeyHostApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MoteKeyHostApp.entitlements; sourceTree = "<group>"; };
-		B429726E1C2D407CF3C8E7C3 /* JapaneseInputCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JapaneseInputCore.swift; sourceTree = "<group>"; };
 		B43F56473FE5DB84C06CD9F9 /* HostRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostRootView.swift; sourceTree = "<group>"; };
-		C4507901832A89C26BCE1FD6 /* SampleHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleHandler.swift; sourceTree = "<group>"; };
+		BFA448FF9499404F4E1246A2 /* AzooKeyIcon-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AzooKeyIcon-Regular.otf"; sourceTree = "<group>"; };
 		C7BEB7BA3149C72243CBB355 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C9048E140A8C30C920EF2252 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
-		DC50736643CE5BEA76FB727D /* MoteKeyBroadcastExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MoteKeyBroadcastExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		DC652C88FE82FE2D49CA8C20 /* GeminiWireModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiWireModels.swift; sourceTree = "<group>"; };
-		DFA7A121958F29257FC1D642 /* AzooKeyConversionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AzooKeyConversionEngine.swift; sourceTree = "<group>"; };
+		CAFE861066C65694BB12B545 /* Designs.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Designs.xcassets; sourceTree = "<group>"; };
 		E22B2640E899764FFD6AB6A6 /* GDGoC_demo */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GDGoC_demo; path = .; sourceTree = SOURCE_ROOT; };
 		E3B91439B65CD16E3715DBA7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		E672EC45EDB5AFEF411E6A8D /* MockKeyboardRuntimeServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockKeyboardRuntimeServices.swift; sourceTree = "<group>"; };
-		E7EABFABF1D89FE123743884 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
-		EA60E0711435F9E5A9EE3678 /* AskUserLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskUserLayerView.swift; sourceTree = "<group>"; };
-		F8098B8C397722963116D092 /* GeminiJSONExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiJSONExtractor.swift; sourceTree = "<group>"; };
+		E69A272B8BE86558C6F1DFF6 /* TextHabitAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextHabitAnalyzer.swift; sourceTree = "<group>"; };
+		FABC73150BB52D885C1507F3 /* AzooKeyCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AzooKeyCore; path = Vendor/azooKey/AzooKeyCore; sourceTree = SOURCE_ROOT; };
 		FF9C62285BE05E076141D5F9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FFD0884B9EC66DEBF0C0D586 /* HostHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostHaptics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -158,17 +132,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2864E128D41A3C7EED27E1CD /* MoteKeyConfig in Frameworks */,
-				5FABC3DE462222197EDAECCB /* MoteKeyShared in Frameworks */,
-				B58995679FEFD7C1B5AE2E84 /* KanaKanjiConverterModuleWithDefaultDictionary in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B6A6F6C3AC843001F9B832DD /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				359336A3D22E86F9057C2F20 /* MoteKeyShared in Frameworks */,
+				2864E128D41A3C7EED27E1CD /* MoteKeyShared in Frameworks */,
+				5FABC3DE462222197EDAECCB /* KanaKanjiConverterModuleWithDefaultDictionary in Frameworks */,
+				B58995679FEFD7C1B5AE2E84 /* SwiftUtils in Frameworks */,
+				6B49FE48B77DB90EB784FA85 /* AzooKeyUtils in Frameworks */,
+				F440C541032BFFA02FD47B43 /* KeyboardViews in Frameworks */,
+				0DBA6398750DE7D4F11B0476 /* KeyboardExtensionUtils in Frameworks */,
+				3A2E07696837A4705723BB41 /* CustardKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -176,8 +146,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FD9BE0AAEDDC652E0B2881C9 /* MoteKeyConfig in Frameworks */,
-				AF08D2E08676ED42254A0EE1 /* MoteKeyShared in Frameworks */,
+				FD9BE0AAEDDC652E0B2881C9 /* MoteKeyShared in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -195,7 +164,6 @@
 		03FA7C3BE78CC3E865431D3B /* KeyboardExtension */ = {
 			isa = PBXGroup;
 			children = (
-				A0B93632C1A8FAECC0E79756 /* MoteKeyKeyboardExtension.entitlements */,
 				FB64B526594DF0D07B130D9F /* Services */,
 				9DF2A69F0EB5FE601708E478 /* State */,
 				5348FE350D34458390D23E0B /* UI */,
@@ -206,7 +174,6 @@
 		120B471F3B24E1C3C92221A7 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				7FEA18218BC017EEA87CFF06 /* BroadcastPickerButton.swift */,
 				50FFE20D281819CE2A6E0C5E /* CheckmarkAnimationView.swift */,
 				FFD0884B9EC66DEBF0C0D586 /* HostHaptics.swift */,
 				14D64110A80A33208DAB1DC4 /* MonthDayPicker.swift */,
@@ -218,11 +185,22 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		22AAC7BABDAC907B4A6A3F2A /* Display */ = {
+			isa = PBXGroup;
+			children = (
+				88C63973489C9ABE802F0AAB /* InputManager.swift */,
+				122BCA6FB2D980AA6D518F06 /* KeyboardActionManager.swift */,
+				704DA19DCDAA4E935E45C9CC /* KeyboardViewController.swift */,
+				087AC587F41322D7ED42C63E /* LiveConversionManager.swift */,
+				58582F0F7A5E048AE00E6423 /* PredictionManager.swift */,
+			);
+			path = Display;
+			sourceTree = "<group>";
+		};
 		2B45AD73A3F747D52808269A /* Keyboard */ = {
 			isa = PBXGroup;
 			children = (
 				E3B91439B65CD16E3715DBA7 /* Info.plist */,
-				E7EABFABF1D89FE123743884 /* KeyboardViewController.swift */,
 			);
 			path = Keyboard;
 			sourceTree = "<group>";
@@ -231,86 +209,92 @@
 			isa = PBXGroup;
 			children = (
 				1732A03B2D73B33CE2F6D425 /* AppGroupStore.swift */,
-				A6019A2A49896E90065B3A5B /* GeminiTextHabitAnalyzer.swift */,
 				2F548042145782B37DE53787 /* HostAppState.swift */,
 				05398030D640614AC87A7013 /* HostCopy.swift */,
 				B43F56473FE5DB84C06CD9F9 /* HostRootView.swift */,
 				03D81C8633B442D77F17B54D /* HostRoute.swift */,
 				B389CA7AEB2673E63901EEB8 /* MoteKeyHostApp.entitlements */,
+				E69A272B8BE86558C6F1DFF6 /* TextHabitAnalyzer.swift */,
 				024CE487067455E2B60A5D4A /* Resources */,
 				120B471F3B24E1C3C92221A7 /* Views */,
 			);
 			path = HostApp;
 			sourceTree = "<group>";
 		};
+		4027BC0F8CAB62D4CA24B16D /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				92B322B1A3B6B742004FAB85 /* azooKey */,
+			);
+			path = Vendor;
+			sourceTree = "<group>";
+		};
 		5348FE350D34458390D23E0B /* UI */ = {
 			isa = PBXGroup;
 			children = (
-				EA60E0711435F9E5A9EE3678 /* AskUserLayerView.swift */,
-				8DB18FE7D6AE7C422C81FEE6 /* BottomActionBarView.swift */,
-				74936D293FBF1191A5A57E4A /* FallbackLayerView.swift */,
-				0640DBDAE90B88625DED7BCF /* FullTextLayerView.swift */,
-				59C4AA163645EA19884209E5 /* KeyboardRuntimeHostContext.swift */,
-				4D7F1D3BC26E85DC4F5A2F2F /* KeyboardRuntimeInstaller.swift */,
-				93EA651B4D355D9939C9C0AE /* KeyboardRuntimePreview.swift */,
-				566E7BE39277241E4BE5462A /* KeyboardRuntimeRootView.swift */,
-				7DD730737AC471A03359C87B /* LoadingVeilView.swift */,
-				376F2C59EC59D26E4157FF75 /* PermissionBlockLayerView.swift */,
-				3628AA8A121A407A4BCC2538 /* ScreenCaptureStarter.swift */,
-				2C852608CF0EDE5E563879E9 /* StageLayerView.swift */,
-				789EFC313694C5280AC9E51B /* Flick */,
+				1017AB3E5D92C1CC55250EB1 /* AzooKeyComposeProxy.swift */,
+				2283482A3A597F00AB07022B /* MoteKeyboardViewController.swift */,
+				2C4C25307C49685FCCCCCF93 /* MotePanelView.swift */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		6909740856C6EFD4C3C549FA /* Keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				22AAC7BABDAC907B4A6A3F2A /* Display */,
+			);
+			path = Keyboard;
 			sourceTree = "<group>";
 		};
 		6BD0F4492E00B61D122E905F = {
 			isa = PBXGroup;
 			children = (
 				DAC9DB94F2DE05CD809548B7 /* App */,
-				99A929D1F8B83D14892D14FE /* BroadcastExtension */,
 				B472DF5900360E7A3818217C /* Config */,
 				32FB12D958676C936BDF2E92 /* HostApp */,
 				2B45AD73A3F747D52808269A /* Keyboard */,
 				03FA7C3BE78CC3E865431D3B /* KeyboardExtension */,
 				C0D353321A94655CAC005D22 /* Packages */,
+				4027BC0F8CAB62D4CA24B16D /* Vendor */,
 				7E3DDC0441BC9BE2FEEFC582 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		789EFC313694C5280AC9E51B /* Flick */ = {
-			isa = PBXGroup;
-			children = (
-				DFA7A121958F29257FC1D642 /* AzooKeyConversionEngine.swift */,
-				B429726E1C2D407CF3C8E7C3 /* JapaneseInputCore.swift */,
-				6140A2E47E05CA069B810542 /* JapaneseKeyboardView.swift */,
-			);
-			path = Flick;
 			sourceTree = "<group>";
 		};
 		7E3DDC0441BC9BE2FEEFC582 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				DC50736643CE5BEA76FB727D /* MoteKeyBroadcastExtension.appex */,
 				0238810FF47AAA9E5921E775 /* MoteKeyHostApp.app */,
 				AA6B9A8A6994BC85642F731B /* MoteKeyKeyboardExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		99A929D1F8B83D14892D14FE /* BroadcastExtension */ = {
+		92B322B1A3B6B742004FAB85 /* azooKey */ = {
 			isa = PBXGroup;
 			children = (
-				B374F611E8E41E90B8418599 /* Info.plist */,
-				4B748C8218BD52FAFEE59AC1 /* MoteKeyBroadcastExtension.entitlements */,
-				C4507901832A89C26BCE1FD6 /* SampleHandler.swift */,
+				6909740856C6EFD4C3C549FA /* Keyboard */,
+				9D1488F7FFDE1CD422DC05AD /* Resources */,
 			);
-			path = BroadcastExtension;
+			path = azooKey;
+			sourceTree = "<group>";
+		};
+		9D1488F7FFDE1CD422DC05AD /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BFA448FF9499404F4E1246A2 /* AzooKeyIcon-Regular.otf */,
+				CAFE861066C65694BB12B545 /* Designs.xcassets */,
+				91E67F7C31766511921FF350 /* InfoPlist.xcstrings */,
+				9AF8FEC663FDD20FEFAA50E9 /* Localizable.xcstrings */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		9DF2A69F0EB5FE601708E478 /* State */ = {
 			isa = PBXGroup;
 			children = (
 				7247158F3290EF376E6091B7 /* AppState.swift */,
+				A224173039CBDB67EB4F1670 /* FlowFailure.swift */,
 				8B91D0177F95008793BEF8BF /* KeyboardRuntimeDependencies.swift */,
 				A07EEED8DBDEF81C1790F3CE /* KeyboardRuntimeFactory.swift */,
 				10F317BBBCA0FCBCA83CB37C /* KeyboardRuntimeModels.swift */,
@@ -330,6 +314,7 @@
 		C0D353321A94655CAC005D22 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				FABC73150BB52D885C1507F3 /* AzooKeyCore */,
 				E22B2640E899764FFD6AB6A6 /* GDGoC_demo */,
 			);
 			name = Packages;
@@ -348,12 +333,9 @@
 		FB64B526594DF0D07B130D9F /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				F8098B8C397722963116D092 /* GeminiJSONExtractor.swift */,
-				7B120FFAAC5AFC2A8A10199D /* GeminiKeyboardRuntimeService.swift */,
-				001DE8F8F2EE27E447BF42FC /* GeminiPromptFactory.swift */,
-				DC652C88FE82FE2D49CA8C20 /* GeminiWireModels.swift */,
-				E672EC45EDB5AFEF411E6A8D /* MockKeyboardRuntimeServices.swift */,
 				7EEBFF4AFF21CF3E6282587E /* NearbyAnniversaries.swift */,
+				065A391827567EC89948A133 /* RelayInput.swift */,
+				3A4A45C9F265DA45292C3397 /* RelayReplyService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -366,6 +348,7 @@
 			buildConfigurationList = 821277917A782E9BFB4CF9A4 /* Build configuration list for PBXNativeTarget "MoteKeyKeyboardExtension" */;
 			buildPhases = (
 				79E3290F608F9FBA238E4D84 /* Sources */,
+				E454EAFC5D97B0171C70895D /* Resources */,
 				35DF5E909F45077494FA1BC2 /* Frameworks */,
 			);
 			buildRules = (
@@ -374,31 +357,16 @@
 			);
 			name = MoteKeyKeyboardExtension;
 			packageProductDependencies = (
-				FC04B23326C9275B2B134229 /* MoteKeyConfig */,
 				6B188CDC61214F635700A834 /* MoteKeyShared */,
 				74F071925816EB662923BE77 /* KanaKanjiConverterModuleWithDefaultDictionary */,
+				5D78DC05ED3FB3E29038DEA9 /* SwiftUtils */,
+				2F0392931BBA254F6DE3072C /* AzooKeyUtils */,
+				E6EF97B0934ADE6C5597649B /* KeyboardViews */,
+				9E79E16D67EA147E447A4433 /* KeyboardExtensionUtils */,
+				A4B05A337944F758E7E98101 /* CustardKit */,
 			);
 			productName = MoteKeyKeyboardExtension;
 			productReference = AA6B9A8A6994BC85642F731B /* MoteKeyKeyboardExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		69B7D1C955DCF85FBF63C9E7 /* MoteKeyBroadcastExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 0463870104F3BF02B69EBF6E /* Build configuration list for PBXNativeTarget "MoteKeyBroadcastExtension" */;
-			buildPhases = (
-				E5F4DC682B067B9444BF957F /* Sources */,
-				B6A6F6C3AC843001F9B832DD /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = MoteKeyBroadcastExtension;
-			packageProductDependencies = (
-				2D40218C9B63C63AC6013974 /* MoteKeyShared */,
-			);
-			productName = MoteKeyBroadcastExtension;
-			productReference = DC50736643CE5BEA76FB727D /* MoteKeyBroadcastExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		E15A3DDB6FC0D4B5D9CFCD70 /* MoteKeyHostApp */ = {
@@ -414,11 +382,9 @@
 			);
 			dependencies = (
 				6A5FE06B359D7CE117AC5E39 /* PBXTargetDependency */,
-				7284AF4E02488E487FE3BEBB /* PBXTargetDependency */,
 			);
 			name = MoteKeyHostApp;
 			packageProductDependencies = (
-				B378E91399A97997473574F5 /* MoteKeyConfig */,
 				47AB38A8576A780CEFF8A36E /* MoteKeyShared */,
 			);
 			productName = MoteKeyHostApp;
@@ -438,10 +404,6 @@
 						DevelopmentTeam = 8UJ935UBJ3;
 						ProvisioningStyle = Automatic;
 					};
-					69B7D1C955DCF85FBF63C9E7 = {
-						DevelopmentTeam = 8UJ935UBJ3;
-						ProvisioningStyle = Automatic;
-					};
 					E15A3DDB6FC0D4B5D9CFCD70 = {
 						DevelopmentTeam = 8UJ935UBJ3;
 						ProvisioningStyle = Automatic;
@@ -454,11 +416,13 @@
 			knownRegions = (
 				Base,
 				en,
+				ja,
 			);
 			mainGroup = 6BD0F4492E00B61D122E905F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				8BA460216EB715E4AF8ADAD2 /* XCRemoteSwiftPackageReference "AzooKeyKanaKanjiConverter" */,
+				002DBCE6DFD7402D1980642F /* XCLocalSwiftPackageReference "Vendor/azooKey/AzooKeyCore" */,
 				45FB0DD22597C5A4F96B4841 /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -468,7 +432,6 @@
 			targets = (
 				E15A3DDB6FC0D4B5D9CFCD70 /* MoteKeyHostApp */,
 				198A79ED80C16B154A1ED77F /* MoteKeyKeyboardExtension */,
-				69B7D1C955DCF85FBF63C9E7 /* MoteKeyBroadcastExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -483,6 +446,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E454EAFC5D97B0171C70895D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B08BF1ECD0B81B4B61DCD432 /* AzooKeyIcon-Regular.otf in Resources */,
+				14AD8C128F414376CA4D1F44 /* Designs.xcassets in Resources */,
+				E9FF3B471A0AF58890967486 /* InfoPlist.xcstrings in Resources */,
+				0839EC0ABA83969F617A0DB9 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -491,32 +465,22 @@
 			buildActionMask = 2147483647;
 			files = (
 				02C4F326433B43FA7D7085BF /* AppState.swift in Sources */,
-				3E9730292141E8F4666D8446 /* AskUserLayerView.swift in Sources */,
-				3DDF503BD4A61E31E028E07D /* AzooKeyConversionEngine.swift in Sources */,
-				8B991F310B44A4CA1C85D98A /* BottomActionBarView.swift in Sources */,
-				8C2E4DAF1F19416306EBCD16 /* FallbackLayerView.swift in Sources */,
-				B89B8CE4246814FD72BD511E /* FullTextLayerView.swift in Sources */,
-				AB575F4C8FC5142D292398EC /* GeminiJSONExtractor.swift in Sources */,
-				6823B511031F17D616C9C364 /* GeminiKeyboardRuntimeService.swift in Sources */,
-				52FE37386B528BC44C86BE23 /* GeminiPromptFactory.swift in Sources */,
-				23DEE0ED153D9C03BF743E6F /* GeminiWireModels.swift in Sources */,
-				CC16AF4FC0ADD752362A4A27 /* JapaneseInputCore.swift in Sources */,
-				88E3CC01427F9F578A3F3B71 /* JapaneseKeyboardView.swift in Sources */,
+				3A870505CE089E41AA92256E /* AzooKeyComposeProxy.swift in Sources */,
+				C52B011D3E4F7D32D488E7B6 /* FlowFailure.swift in Sources */,
+				D63273653C810B8DE08EFCEF /* InputManager.swift in Sources */,
+				BA01857DA0F3C5DC909DF794 /* KeyboardActionManager.swift in Sources */,
 				F3CC0098E9F9E6630C5B6982 /* KeyboardRuntimeDependencies.swift in Sources */,
 				2C8D00C101C7C971823827F0 /* KeyboardRuntimeFactory.swift in Sources */,
-				D1D06B57953FD50997B57FBB /* KeyboardRuntimeHostContext.swift in Sources */,
-				B57320ABE7A8203FCAED5BA0 /* KeyboardRuntimeInstaller.swift in Sources */,
 				8EEB91A2A03302325DD3B7A7 /* KeyboardRuntimeModels.swift in Sources */,
-				71DD9E5E386BECD68EBC2688 /* KeyboardRuntimePreview.swift in Sources */,
-				89FC7121A20AF2E0785B48AC /* KeyboardRuntimeRootView.swift in Sources */,
-				8698DA76A8E99C0C2E5FA927 /* KeyboardViewController.swift in Sources */,
-				A142549AC4B9BF34787D35EE /* LoadingVeilView.swift in Sources */,
-				75A06C367C1378B64A228CFC /* MockKeyboardRuntimeServices.swift in Sources */,
+				15CC033C300BE4A8D65BB670 /* KeyboardViewController.swift in Sources */,
+				02F61890AC41E0305AF1CD58 /* LiveConversionManager.swift in Sources */,
+				31050A310E010F7D45C33CBC /* MoteKeyboardViewController.swift in Sources */,
+				89F1723E08B6D44B9800F83A /* MotePanelView.swift in Sources */,
 				02D39FFD165DB73FCBB9094B /* NearbyAnniversaries.swift in Sources */,
-				A79F10D715D2A0F0D787F7F5 /* PermissionBlockLayerView.swift in Sources */,
+				3DFBF43087B82CA2F5AA57DF /* PredictionManager.swift in Sources */,
+				A3C78415334F30E16752BEE4 /* RelayInput.swift in Sources */,
+				CEC96CD12F79CBD00216C842 /* RelayReplyService.swift in Sources */,
 				88E47A3CBC8A457D1CCB9C7D /* RuntimeAdapters.swift in Sources */,
-				404CD1971D4F4AC34E02D0EE /* ScreenCaptureStarter.swift in Sources */,
-				7E95893C5250D1BF779D95B7 /* StageLayerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -525,9 +489,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D336A21871EE18E987D25830 /* AppGroupStore.swift in Sources */,
-				5B73578457BA426E03046D9B /* BroadcastPickerButton.swift in Sources */,
 				C903EF962E087C1DD9A2C073 /* CheckmarkAnimationView.swift in Sources */,
-				131A24937C4AB4390ADA4257 /* GeminiTextHabitAnalyzer.swift in Sources */,
 				B6E1E5A613C17E47B8016AB5 /* HostAppState.swift in Sources */,
 				5FACBDD280BBA13DB1986FA8 /* HostCopy.swift in Sources */,
 				A3DE380CA204B072636D17B9 /* HostHaptics.swift in Sources */,
@@ -539,14 +501,7 @@
 				EE46C5EF878715C5EC35942D /* S002TextHabitFlowView.swift in Sources */,
 				D559F39217033E8BACC4C731 /* S003RelationFlowView.swift in Sources */,
 				574746A1651C0E87835CE848 /* S004PermissionGuideView.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		E5F4DC682B067B9444BF957F /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				F4E2D9DD1A2A7E196331FEAB /* SampleHandler.swift in Sources */,
+				2A81FE199668392151BA9D5D /* TextHabitAnalyzer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -558,61 +513,19 @@
 			target = 198A79ED80C16B154A1ED77F /* MoteKeyKeyboardExtension */;
 			targetProxy = AACC3DE72EC5D7C53445B13B /* PBXContainerItemProxy */;
 		};
-		7284AF4E02488E487FE3BEBB /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 69B7D1C955DCF85FBF63C9E7 /* MoteKeyBroadcastExtension */;
-			targetProxy = F2CD9DF6B9FF272FCBAFD278 /* PBXContainerItemProxy */;
-		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		1DD1FC745C6DF9A894270E8D /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = C9048E140A8C30C920EF2252 /* Secrets.xcconfig */;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				INFOPLIST_FILE = BroadcastExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.motekey.app.broadcast;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Release;
-		};
-		41D511F30432E29F700EBFD1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = C9048E140A8C30C920EF2252 /* Secrets.xcconfig */;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				INFOPLIST_FILE = BroadcastExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.motekey.app.broadcast;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
 		56B729AC2E781523EE926D66 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C9048E140A8C30C920EF2252 /* Secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = HostApp/MoteKeyHostApp.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -628,10 +541,11 @@
 			baseConfigurationReference = C9048E140A8C30C920EF2252 /* Secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = HostApp/MoteKeyHostApp.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -689,7 +603,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -705,9 +619,10 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C9048E140A8C30C920EF2252 /* Secrets.xcconfig */;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = KeyboardExtension/MoteKeyKeyboardExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Keyboard/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -773,7 +688,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -790,9 +705,10 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C9048E140A8C30C920EF2252 /* Secrets.xcconfig */;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = KeyboardExtension/MoteKeyKeyboardExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Keyboard/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -808,15 +724,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0463870104F3BF02B69EBF6E /* Build configuration list for PBXNativeTarget "MoteKeyBroadcastExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				41D511F30432E29F700EBFD1 /* Debug */,
-				1DD1FC745C6DF9A894270E8D /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		821277917A782E9BFB4CF9A4 /* Build configuration list for PBXNativeTarget "MoteKeyKeyboardExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -847,6 +754,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		002DBCE6DFD7402D1980642F /* XCLocalSwiftPackageReference "Vendor/azooKey/AzooKeyCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Vendor/azooKey/AzooKeyCore;
+		};
 		45FB0DD22597C5A4F96B4841 /* XCLocalSwiftPackageReference "." */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = .;
@@ -859,19 +770,24 @@
 			repositoryURL = "https://github.com/azooKey/AzooKeyKanaKanjiConverter";
 			requirement = {
 				kind = revision;
-				revision = fb11f1da84af322adec8a1b45888dc4a6d87e328;
+				revision = 93766c46e31fa6a18b7ced49dab31337780f6f45;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		2D40218C9B63C63AC6013974 /* MoteKeyShared */ = {
+		2F0392931BBA254F6DE3072C /* AzooKeyUtils */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = MoteKeyShared;
+			productName = AzooKeyUtils;
 		};
 		47AB38A8576A780CEFF8A36E /* MoteKeyShared */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MoteKeyShared;
+		};
+		5D78DC05ED3FB3E29038DEA9 /* SwiftUtils */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8BA460216EB715E4AF8ADAD2 /* XCRemoteSwiftPackageReference "AzooKeyKanaKanjiConverter" */;
+			productName = SwiftUtils;
 		};
 		6B188CDC61214F635700A834 /* MoteKeyShared */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -882,13 +798,17 @@
 			package = 8BA460216EB715E4AF8ADAD2 /* XCRemoteSwiftPackageReference "AzooKeyKanaKanjiConverter" */;
 			productName = KanaKanjiConverterModuleWithDefaultDictionary;
 		};
-		B378E91399A97997473574F5 /* MoteKeyConfig */ = {
+		9E79E16D67EA147E447A4433 /* KeyboardExtensionUtils */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = MoteKeyConfig;
+			productName = KeyboardExtensionUtils;
 		};
-		FC04B23326C9275B2B134229 /* MoteKeyConfig */ = {
+		A4B05A337944F758E7E98101 /* CustardKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = MoteKeyConfig;
+			productName = CustardKit;
+		};
+		E6EF97B0934ADE6C5597649B /* KeyboardViews */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KeyboardViews;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

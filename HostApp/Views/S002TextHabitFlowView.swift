@@ -291,17 +291,13 @@ struct S002TextHabitLoadingView: View {
         }
 
         do {
-            let profile = try await GeminiTextHabitAnalyzer().analyze(samples: nonEmptyAnswers)
+            let profile = try await TextHabitAnalyzer().analyze(samples: nonEmptyAnswers)
             state.saveTextHabitProfile(profile)
             state.clearTextHabitAnswers()
             state.resetToHome()
         } catch {
             HostHaptics.error()
-            if let localizedError = error as? LocalizedError, let description = localizedError.errorDescription {
-                errorMessage = description
-            } else {
-                errorMessage = HostCopy.S002.errorFallback
-            }
+            errorMessage = TextHabitAnalyzer.message(for: error)
             isAnalyzing = false
         }
     }

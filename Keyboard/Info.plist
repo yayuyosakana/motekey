@@ -20,14 +20,14 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
-    <key>GeminiAPIKeyTextHabit</key>
-    <string>$(GEMINI_API_KEY_TEXT_HABIT)</string>
-    <key>GeminiAPIKeyVisionContext</key>
-    <string>$(GEMINI_API_KEY_VISION_CONTEXT)</string>
-    <key>GeminiAPIKeyAskUserQuestion</key>
-    <string>$(GEMINI_API_KEY_ASK_USER_QUESTION)</string>
-    <key>GeminiAPIKeyReplyGeneration</key>
-    <string>$(GEMINI_API_KEY_REPLY_GENERATION)</string>
+    <key>RelayHost</key>
+    <string>$(RELAY_HOST)</string>
+    <key>RelayToken</key>
+    <string>$(RELAY_TOKEN)</string>
+    <key>UIAppFonts</key>
+    <array>
+        <string>AzooKeyIcon-Regular.otf</string>
+    </array>
     <key>NSExtension</key>
     <dict>
         <key>NSExtensionAttributes</key>
@@ -35,7 +35,7 @@
             <key>IsASCIICapable</key>
             <false/>
             <key>PrimaryLanguage</key>
-            <string>ja</string>
+            <string>ja-JP</string>
             <key>PrefersRightToLeft</key>
             <false/>
             <key>RequestsOpenAccess</key>
@@ -44,7 +44,7 @@
         <key>NSExtensionPointIdentifier</key>
         <string>com.apple.keyboard-service</string>
         <key>NSExtensionPrincipalClass</key>
-        <string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>
+        <string>$(PRODUCT_MODULE_NAME).MoteKeyboardViewController</string>
     </dict>
 </dict>
 </plist>

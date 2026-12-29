@@ -18,3 +18,10 @@ DerivedData/
 
 # Tooling noise
 .playwright-cli/
+
+# Relay (Cloudflare Worker)
+node_modules/
+relay/.cloudflare/
+relay/.wrangler/
+.dev.vars*
+relay/secrets.json

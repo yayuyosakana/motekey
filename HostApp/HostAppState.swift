@@ -9,7 +9,7 @@ final class HostAppState: ObservableObject {
     struct RelationDraft {
         var nickname: String
         var relationshipType: RelationshipType
-        var datingStartDate: Date
+        var datingStartDate: Date?
         var includeMarriageDate: Bool
         var marriageDate: Date
         var hasBirthday: Bool
@@ -102,7 +102,7 @@ final class HostAppState: ObservableObject {
         RelationDraft(
             nickname: partnerNickname,
             relationshipType: relationshipType,
-            datingStartDate: datingStartDate ?? Date(),
+            datingStartDate: datingStartDate,
             includeMarriageDate: marriageDate != nil,
             marriageDate: marriageDate ?? Date(),
             hasBirthday: partnerBirthday != nil,
@@ -126,22 +126,8 @@ final class HostAppState: ObservableObject {
         store.saveSetupConfigured(true)
     }
 
-    func updatePermissionFlags(
-        fullAccessGranted: Bool? = nil,
-        screenRecordingAcknowledged: Bool? = nil
-    ) {
-        store.savePermissionFlags(
-            fullAccessGranted: fullAccessGranted,
-            screenRecordingGranted: screenRecordingAcknowledged
-        )
-    }
-
-    func savedScreenRecordingAcknowledgement() -> Bool {
-        store.loadPermissionFlags().screenRecordingGranted ?? false
-    }
-
-    func isScreenRecordingActive() -> Bool {
-        store.hasRecentCapturedFrame()
+    func updateFullAccessGranted(_ isGranted: Bool) {
+        store.saveFullAccessGranted(isGranted)
     }
 
     func completeSetupAndReturnHome() {

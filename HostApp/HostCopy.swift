@@ -25,7 +25,7 @@ enum HostCopy {
         static let setupSectionTitle = "初回セットアップ"
         static let textHabitTitle = "テキストハビットチェック"
         static let relationTitle = "リレーションチェック"
-        static let permissionTitle = "キーボード・画面収録設定"
+        static let permissionTitle = "キーボードの設定"
     }
 
     enum S002 {
@@ -92,6 +92,7 @@ enum HostCopy {
         static let nicknameSkip = "わからない・決めていない"
         static let datingDatePrompt = "付き合い始めたのはいつ？"
         static let datingDateLabel = "付き合い始めた日"
+        static let dateNotSelected = "未選択（スキップできます）"
         static let datingOnly = "付き合った日のみ"
         static let marriageToggle = "入籍日も追加"
         static let marriageNote = "※ 結婚している場合は入籍日も入力できます"
@@ -113,7 +114,7 @@ enum HostCopy {
         static let doneTitle = "登録完了！"
         static let doneMessage = "いつでもアプリから変更できます"
         static let backToHome = "ホームに戻る"
-        static let agreement = "入力した内容およびLINEの会話文脈はAI（Gemini API）に送信されます。相手がこのことを知っていない場合、送信前に共有することを推奨します。"
+        static let agreement = "登録した内容と、返信を作るときに入れた相手のメッセージは、AI（Claude）に送信されます。相手がこのことを知っていない場合、送信前に共有することを推奨します。"
     }
 
     enum S004 {
@@ -124,37 +125,29 @@ enum HostCopy {
         static let next = "次へ"
         static let start = "はじめる"
         static let close = "閉じる"
-        static let prepHeadline = "キーボードと画面収録の準備をお願いします"
-        static let prepSubheadline = "`mote+AI` を使うために、キーボードの有効化と画面収録の開始が必要です"
-        static let sectionKeyboard = "1. キーボードを有効にする"
-        static let sectionRecording = "2. 画面収録を開始する"
+        static let prepHeadline = "キーボードの準備をお願いします"
+        static let prepSubheadline = "「mote+AI」を使うには、キーボードの追加とフルアクセスの許可が必要です"
+        static let sectionKeyboard = "キーボードを有効にする"
         static let keyboardStep1 = "1) iOSの設定アプリを開く"
         static let keyboardStep2 = "2) 一般 > キーボード > キーボード"
         static let keyboardStep3 = "3) 新しいキーボードを追加 > モテキー"
         static let keyboardStep4 = "4) モテキー > フルアクセスを許可 をオン"
         static let keyboardStep5 = "5) 確認ダイアログで「許可」をタップ"
-        static let recordingStep1 = "1) 下の「画面収録を開始」をタップ"
-        static let recordingStep2 = "2) 表示されたシートで「モテキー」を選択"
-        static let recordingStep3 = "3) ブロードキャストを開始 をタップ"
-        static let recordingStep4 = "4) LINEに戻る"
-        static let recordingStep5 = "5) ステータスが「開始済み」になれば完了"
-        static let startRecordingButton = "画面収録を開始"
-        static let recordingStatusActive = "画面収録: 開始済み"
-        static let recordingStatusInactive = "画面収録: 未開始"
-        static let recordingAcknowledgement = "画面収録の開始を手動で確認した"
         static let keyboardManualConfirmation = "モテキーを追加し、フルアクセスを許可した"
         static let keyboardDetectionFailedHint = "自動検出に失敗する場合は、このチェックをオンにして進んでください。"
         static let permissionError = "キーボードの追加またはフルアクセス許可が完了していないようです。"
         static let reopenSettings = "もう一度設定を開く"
         static let completeHeadline = "準備完了です"
-        static let completeSubheadline = "キーボードと画面収録の準備ができました。次にメッセージアプリでモテキーへ切り替える手順を確認します。"
+        static let completeSubheadline = "次に、メッセージアプリでの使い方を確認します。"
         static let viewTutorial = "メッセージアプリの使い方を見る"
         static let later = "あとで"
-        static let tutorialStep1 = "1. メッセージアプリを開く"
-        static let tutorialStep2 = "2. テキスト入力欄をタップしてキーボードを表示する"
-        static let tutorialStep3 = "3. 地球儀アイコンを長押し"
-        static let tutorialStep4 = "4. モテキーを選択"
-        static let tutorialStep5 = "5. mote+AI をタップして開始"
+        static let tutorialSteps = [
+            "LINE で返信したい相手のメッセージを長押しして「コピー」",
+            "入力欄を押し、地球儀キーを長押しして「モテキー」を選ぶ",
+            "言いたいことがあれば「了解」などと打っておく（なくても使えます）",
+            "「mote+AI」を押し、「ペースト」で相手のメッセージを入れる",
+            "3つの質問に答え、出てきた候補を押すと入力欄に入る"
+        ]
         static let keyboardIdentifierHints = [
             "motekeyapp",
             "motekey",
