@@ -1,7 +1,7 @@
 import KeyboardViews
 import SwiftUI
 
-/// キーボードの上に出す、AI の画面。質問・返信の候補・失敗したときの入力を 1 か所で切り替える。
+/// キーボードの上に出す、AI の画面。入力・質問・返信の候補・失敗を 1 か所で切り替える。
 struct MotePanelView: View {
     @ObservedObject var appState: AppState
 
@@ -45,9 +45,10 @@ struct MotePanelView: View {
         switch appState.currentScreen {
         case .keyboard: ""
         case .askUser: appState.currentQuestion?.text ?? ""
+        case .input: "相手のメッセージ"
         case .loading: "考えています"
         case .stage: "押すと入力欄に入ります"
-        case .fallback: appState.fallbackReason.title
+        case .failed: appState.failure?.title ?? ""
         case .permissionBlock: "フルアクセスを許可してください"
         }
     }
@@ -63,8 +64,10 @@ struct MotePanelView: View {
             options
         case .stage:
             candidates
-        case .fallback:
-            FallbackContent(appState: appState)
+        case .input:
+            InputContent(appState: appState)
+        case .failed:
+            failed
         case .permissionBlock:
             permission
         }
@@ -73,9 +76,9 @@ struct MotePanelView: View {
     private var options: some View {
         ScrollView {
             VStack(spacing: 6) {
-                ForEach(appState.currentQuestion?.options ?? [], id: \.value) { option in
-                    Button { appState.selectOption(option.value) } label: {
-                        PanelRow { Text(option.label) }
+                ForEach(appState.currentQuestion?.options ?? [], id: \.self) { option in
+                    Button { appState.selectOption(option) } label: {
+                        PanelRow { Text(option) }
                     }
                     .accessibilityIdentifier("mote.option")
                 }
@@ -108,12 +111,26 @@ struct MotePanelView: View {
         .buttonStyle(.plain)
     }
 
+    private var failed: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(appState.failure?.detail ?? "").font(.footnote).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Button("内容を直す", action: appState.backToInput).buttonStyle(.bordered)
+                Button(action: appState.retry) { Text("もう一度試す").foregroundStyle(.white) }
+                    .buttonStyle(.borderedProminent)
+            }
+            .font(.footnote.weight(.semibold))
+            .tint(.pink)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var permission: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("設定 > 一般 > キーボード > キーボード > モテキー で「フルアクセスを許可」をオンにすると使えます。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            Button("もう一度試す", action: appState.retryAfterPermissionGrant)
+            Button("もう一度試す", action: appState.startMoteAI)
                 .buttonStyle(.borderedProminent)
                 .tint(.pink)
         }
@@ -127,78 +144,98 @@ private struct PanelRow<Content: View>: View {
     var body: some View {
         content
             .font(.callout)
-            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
             .contentShape(Rectangle())
     }
 }
 
-private struct FallbackContent: View {
+private struct InputContent: View {
     @ObservedObject var appState: AppState
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let detail = appState.fallbackDetailMessage {
-                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+        // 横向きは高さが足りないので、欄とボタンを左右に並べる。
+        let layout = verticalSizeClass == .compact
+            ? AnyLayout(HStackLayout(spacing: 8))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+        layout {
+            editor
+            if !appState.draft.isEmpty {
+                Text("言いたいこと：\(appState.draft)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("mote.draft")
             }
-            // キーボードの中に文字を打つ欄。下のキーボードがそのまま使える。
-            InKeyboardTextEditor(
-                text: $appState.manualFallbackInput,
-                configuration: .init(backgroundColor: Color(.secondarySystemGroupedBackground), font: .preferredFont(forTextStyle: .callout))
+            buttons
+        }
+    }
+
+    /// キーボードの中に文字を打つ欄。押すと、下のキーボードがこの欄に入力する。
+    private var editor: some View {
+        InKeyboardTextEditor(
+            text: $appState.partnerMessage,
+            configuration: .init(
+                backgroundColor: Color(.secondarySystemGroupedBackground),
+                font: .preferredFont(forTextStyle: .callout)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(alignment: .topLeading) {
-                if appState.manualFallbackInput.isEmpty {
-                    Text("相手のメッセージを入力")
-                        .font(.callout)
-                        .foregroundStyle(Color(.placeholderText))
-                        .padding(8)
-                        .allowsHitTesting(false)
-                }
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .overlay(alignment: .topLeading) {
+            if appState.partnerMessage.isEmpty {
+                Text("LINE でコピーして「ペースト」、または押して入力")
+                    .font(.footnote)
+                    .foregroundStyle(Color(.placeholderText))
+                    .padding(10)
+                    .allowsHitTesting(false)
             }
-            if let message = appState.manualFallbackValidationMessage {
-                Text(message).font(.caption2).foregroundStyle(.red)
-            }
-            HStack {
-                Button("再試行", action: appState.retryFromFallback).buttonStyle(.bordered)
-                Button("この内容で考える", action: appState.continueFromManualFallbackInput)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.pink)
-            }
-            .font(.footnote.weight(.semibold))
         }
+        .accessibilityIdentifier("mote.partnerMessage")
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 8) {
+            // 標準のペーストボタンなら、iOS の「ペーストを許可」の確認が出ない。
+            PasteButton(payloadType: String.self) { texts in
+                texts.forEach(appState.addPartnerMessage)
+            }
+            .buttonBorderShape(.capsule)
+            .accessibilityIdentifier("mote.paste")
+
+            Button(action: appState.submitInput) {
+                Text("返信を考える")
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: verticalSizeClass == .compact ? nil : .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(!appState.canSubmitInput)
+            .accessibilityIdentifier("mote.submit")
+        }
+        .font(.body)
+        .tint(.pink)
     }
 }
 
-private extension FallbackReason {
-    var title: String {
-        switch self {
-        case .none, .apiError: "返信を作れませんでした"
-        case .imageCaptureFailed: "会話を読み取れませんでした"
-        case .apiKeyMissing: "API キーがありません"
-        case .apiTimeout: "時間がかかりすぎました"
-        }
-    }
-}
-
-/// 変換候補の列に出すボタン。
+/// 変換候補の列に出すボタン。AI の画面を開いているあいだは、押し間違えて入力が消えないように隠す。
 struct MoteAIButton: View {
     @ObservedObject var appState: AppState
 
     var body: some View {
-        Button(action: appState.startMoteAI) {
-            Label("mote+AI", systemImage: "sparkles")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12)
-                .frame(height: 32)
-                .background(Color.pink, in: Capsule())
+        if appState.currentScreen == .keyboard {
+            Button(action: appState.startMoteAI) {
+                Label("mote+AI", systemImage: "sparkles")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background(Color.pink, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 10)
+            .accessibilityIdentifier("mote.start")
         }
-        .buttonStyle(.plain)
-        .disabled(appState.isAIProcessing)
-        .opacity(appState.isAIProcessing ? 0.5 : 1)
-        .padding(.trailing, 10)
-        .accessibilityIdentifier("mote.start")
     }
 }

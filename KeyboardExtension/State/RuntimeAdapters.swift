@@ -1,8 +1,5 @@
 import Foundation
 import MoteKeyShared
-#if canImport(UIKit)
-import UIKit
-#endif
 
 private enum LegacyProfileKeys {
     static let tone = "textHabit.tone"
@@ -11,78 +8,6 @@ private enum LegacyProfileKeys {
     static let partnerName = "relation.partnerName"
     static let relationSummary = "relation.summary"
     static let cautionNotes = "relation.cautionNotes"
-}
-
-struct FileLatestFrameLoader: LatestFrameLoading {
-    let frameURL: URL
-    let pasteboardName: String?
-    let pasteboardType: String?
-
-    init(
-        frameURL: URL,
-        pasteboardName: String? = nil,
-        pasteboardType: String? = nil
-    ) {
-        self.frameURL = frameURL
-        self.pasteboardName = pasteboardName
-        self.pasteboardType = pasteboardType
-    }
-
-    func loadLatestFrameData() throws -> Data {
-        if let frameData = try? Data(contentsOf: frameURL), !frameData.isEmpty {
-            return frameData
-        }
-
-#if canImport(UIKit)
-        if let pasteboardName,
-           let pasteboardType,
-           let pasteboard = UIPasteboard(name: .init(pasteboardName), create: false),
-           let pasteboardData = pasteboard.data(forPasteboardType: pasteboardType),
-           !pasteboardData.isEmpty {
-            return pasteboardData
-        }
-#endif
-
-        return try Data(contentsOf: frameURL)
-    }
-
-    func hasRecentFrame(maxAge: TimeInterval) -> Bool {
-        guard maxAge > 0 else { return false }
-
-        if let attributes = try? FileManager.default.attributesOfItem(atPath: frameURL.path),
-           let modifiedAt = attributes[.modificationDate] as? Date,
-           Date().timeIntervalSince(modifiedAt) <= maxAge {
-            return true
-        }
-
-#if canImport(UIKit)
-        if let pasteboardName,
-           let pasteboardType,
-           let pasteboard = UIPasteboard(name: .init(pasteboardName), create: false),
-           let pasteboardData = pasteboard.data(forPasteboardType: pasteboardType),
-           !pasteboardData.isEmpty {
-            return true
-        }
-#endif
-
-        return false
-    }
-}
-
-struct InMemoryFrameLoader: LatestFrameLoading {
-    let frameData: Data
-
-    init(frameData: Data = Data([0xFF, 0xD8, 0xFF, 0xD9])) {
-        self.frameData = frameData
-    }
-
-    func loadLatestFrameData() throws -> Data {
-        frameData
-    }
-
-    func hasRecentFrame(maxAge: TimeInterval) -> Bool {
-        !frameData.isEmpty
-    }
 }
 
 struct InMemoryProfileStore: ProfileStore {
@@ -95,27 +20,6 @@ struct InMemoryProfileStore: ProfileStore {
 
     func loadRelationProfile() -> RelationProfile {
         relationProfile
-    }
-}
-
-final class TextDocumentComposeProxy: ComposeTextProxy {
-    private let clearMarkedTextHandler: () -> Void
-    private let insertHandler: (String) -> Void
-
-    init(
-        clearMarkedTextHandler: @escaping () -> Void = {},
-        insertHandler: @escaping (String) -> Void
-    ) {
-        self.clearMarkedTextHandler = clearMarkedTextHandler
-        self.insertHandler = insertHandler
-    }
-
-    func clearMarkedText() {
-        clearMarkedTextHandler()
-    }
-
-    func insertText(_ text: String) {
-        insertHandler(text)
     }
 }
 
@@ -205,8 +109,6 @@ struct AppGroupPermissionChecker: PermissionChecking {
         if !hasFullAccess {
             return .fullAccessDenied
         }
-        // 画面収録は mote+AI 押下で開始トリガーをかけるため、
-        // 事前フラグだけでブロックせず実フレーム取得結果で扱う。
         return .none
     }
 }

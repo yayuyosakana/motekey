@@ -75,13 +75,11 @@ final class AppGroupProfileStoreTests: XCTestCase {
     func testPermissionCheckerUsesSharedKeys() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defaults.set(false, forKey: AppGroupKeys.permissionFullAccessGranted)
-        defaults.set(true, forKey: AppGroupKeys.permissionScreenRecordingGranted)
 
         let checker = AppGroupPermissionChecker(suiteName: suiteName)
         XCTAssertEqual(checker.currentPermissionIssue(), .fullAccessDenied)
 
         defaults.set(true, forKey: AppGroupKeys.permissionFullAccessGranted)
-        defaults.set(false, forKey: AppGroupKeys.permissionScreenRecordingGranted)
         XCTAssertEqual(checker.currentPermissionIssue(), .none)
     }
 }

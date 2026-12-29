@@ -4,6 +4,8 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleDisplayName</key>
+    <string>モテキー</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -18,14 +20,10 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
-    <key>GeminiAPIKeyAskUserQuestion</key>
-    <string>$(GEMINI_API_KEY_ASK_USER_QUESTION)</string>
-    <key>GeminiAPIKeyReplyGeneration</key>
-    <string>$(GEMINI_API_KEY_REPLY_GENERATION)</string>
-    <key>GeminiAPIKeyTextHabit</key>
-    <string>$(GEMINI_API_KEY_TEXT_HABIT)</string>
-    <key>GeminiAPIKeyVisionContext</key>
-    <string>$(GEMINI_API_KEY_VISION_CONTEXT)</string>
+    <key>RelayHost</key>
+    <string>$(RELAY_HOST)</string>
+    <key>RelayToken</key>
+    <string>$(RELAY_TOKEN)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>UIApplicationSupportsIndirectInputEvents</key>

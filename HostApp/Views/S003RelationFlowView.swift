@@ -7,6 +7,8 @@ struct S003RelationFlowView: View {
     @State private var nickname: String = ""
     @State private var relationshipType: RelationshipType = .unknown
     @State private var datingStartDate = Date()
+    /// 選ばずに進んだとき、登録した日が記念日として残らないようにする
+    @State private var hasDatingStartDate = false
     @State private var includeMarriageDate = false
     @State private var marriageDate = Date()
     @State private var hasBirthday = false
@@ -56,7 +58,10 @@ struct S003RelationFlowView: View {
             datePickerSheet(
                 title: HostCopy.S003.datingDateLabel,
                 selection: $datingStartDate,
-                onDone: { showDatingDatePicker = false }
+                onDone: {
+                    hasDatingStartDate = true
+                    showDatingDatePicker = false
+                }
             )
         }
         .sheet(isPresented: $showMarriageDatePicker) {
@@ -113,7 +118,7 @@ struct S003RelationFlowView: View {
 
             dateDisplayButton(
                 title: HostCopy.S003.datingDateLabel,
-                value: formattedDate(datingStartDate)
+                value: hasDatingStartDate ? formattedDate(datingStartDate) : HostCopy.S003.dateNotSelected
             ) {
                 showDatingDatePicker = true
             }
@@ -260,7 +265,7 @@ struct S003RelationFlowView: View {
                 .init(
                     nickname: nickname,
                     relationshipType: relationshipType,
-                    datingStartDate: datingStartDate,
+                    datingStartDate: hasDatingStartDate ? datingStartDate : nil,
                     includeMarriageDate: includeMarriageDate,
                     marriageDate: marriageDate,
                     hasBirthday: hasBirthday,
@@ -277,7 +282,8 @@ struct S003RelationFlowView: View {
     private func applyDraft(_ draft: HostAppState.RelationDraft) {
         nickname = draft.nickname
         relationshipType = draft.relationshipType
-        datingStartDate = draft.datingStartDate
+        datingStartDate = draft.datingStartDate ?? Date()
+        hasDatingStartDate = draft.datingStartDate != nil
         includeMarriageDate = draft.includeMarriageDate
         marriageDate = draft.marriageDate
         hasBirthday = draft.hasBirthday

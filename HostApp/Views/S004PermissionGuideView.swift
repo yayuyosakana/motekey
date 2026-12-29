@@ -2,21 +2,15 @@ import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
-#if canImport(ReplayKit)
-import ReplayKit
-#endif
 
 struct S004PermissionGuideView: View {
     @EnvironmentObject private var state: HostAppState
 
     @State private var hasMotekeyEnabled = false
     @State private var hasManuallyConfirmedKeyboardSetup = false
-    @State private var hasAcknowledgedScreenRecording = false
-    @State private var isScreenRecordingActive = false
     @State private var showError = false
     @State private var hasReturnedFromSettings = false
     @State private var didOpenSystemSettings = false
-    private let recordingStatusTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ScrollView {
@@ -62,55 +56,12 @@ struct S004PermissionGuideView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Divider()
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(HostCopy.S004.sectionRecording)
-                        .font(.subheadline.bold())
-                    Text(HostCopy.S004.recordingStep1)
-                    Text(HostCopy.S004.recordingStep2)
-                    Text(HostCopy.S004.recordingStep3)
-                    Text(HostCopy.S004.recordingStep4)
-                    Text(HostCopy.S004.recordingStep5)
-                }
-                .foregroundStyle(.secondary)
-
-#if canImport(ReplayKit)
-                HStack(spacing: 12) {
-                    BroadcastPickerButton(preferredExtension: "com.motekey.app.broadcast")
-                        .frame(width: 60, height: 60)
-                        .background(Color.pink.opacity(0.12))
-                        .clipShape(Circle())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(HostCopy.S004.startRecordingButton)
-                            .font(.subheadline.bold())
-                        Text("上のボタンをタップ → 「ブロードキャストを開始」を選ぶと録画が始まります")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-#endif
-
-                Text(isScreenRecordingActive
-                     ? HostCopy.S004.recordingStatusActive
-                     : HostCopy.S004.recordingStatusInactive)
-                    .font(.caption)
-                    .foregroundStyle(isScreenRecordingActive ? .green : .secondary)
-
-                Toggle(HostCopy.S004.recordingAcknowledgement, isOn: $hasAcknowledgedScreenRecording)
-
                 Button(HostCopy.S004.next) {
-                    let keyboardReady = hasMotekeyEnabled || hasManuallyConfirmedKeyboardSetup
-                    let screenRecordingReady = isScreenRecordingActive || hasAcknowledgedScreenRecording
-                    state.updatePermissionFlags(
-                        fullAccessGranted: keyboardReady,
-                        screenRecordingAcknowledged: screenRecordingReady
-                    )
+                    state.updateFullAccessGranted(true)
                     state.navigationPath.append(HostRoute.keyboardComplete)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!((hasMotekeyEnabled || hasManuallyConfirmedKeyboardSetup)
-                          && (isScreenRecordingActive || hasAcknowledgedScreenRecording)))
+                .disabled(!(hasMotekeyEnabled || hasManuallyConfirmedKeyboardSetup))
 
                 if showError {
                     Text(HostCopy.S004.permissionError)
@@ -128,22 +79,13 @@ struct S004PermissionGuideView: View {
         .navigationTitle(HostCopy.S004.preparationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            hasAcknowledgedScreenRecording = state.savedScreenRecordingAcknowledgement()
             checkKeyboardPermission(updateErrorState: false)
-            refreshScreenRecordingStatus()
-        }
-        .onChange(of: hasAcknowledgedScreenRecording) { _, value in
-            state.updatePermissionFlags(screenRecordingAcknowledged: value)
-        }
-        .onReceive(recordingStatusTimer) { _ in
-            refreshScreenRecordingStatus()
         }
 #if canImport(UIKit)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             let shouldUpdateError = didOpenSystemSettings
             hasReturnedFromSettings = hasReturnedFromSettings || shouldUpdateError
             checkKeyboardPermission(updateErrorState: shouldUpdateError)
-            refreshScreenRecordingStatus()
             didOpenSystemSettings = false
         }
 #endif
@@ -152,7 +94,7 @@ struct S004PermissionGuideView: View {
     private func checkKeyboardPermission(updateErrorState: Bool) {
 #if canImport(UIKit)
         hasMotekeyEnabled = state.isMotekeyEnabled(activeInputModes: UITextInputMode.activeInputModes)
-        state.updatePermissionFlags(fullAccessGranted: hasMotekeyEnabled)
+        state.updateFullAccessGranted(hasMotekeyEnabled)
         showError = state.shouldShowKeyboardPermissionError(
             updateErrorState: updateErrorState,
             hasReturnedFromSettings: hasReturnedFromSettings,
@@ -160,7 +102,7 @@ struct S004PermissionGuideView: View {
         )
 #else
         hasMotekeyEnabled = false
-        state.updatePermissionFlags(fullAccessGranted: false)
+        state.updateFullAccessGranted(false)
         showError = updateErrorState
 #endif
     }
@@ -171,14 +113,6 @@ struct S004PermissionGuideView: View {
         guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(settingsURL)
 #endif
-    }
-
-    private func refreshScreenRecordingStatus() {
-        let active = state.isScreenRecordingActive()
-        isScreenRecordingActive = active
-        if active && !hasAcknowledgedScreenRecording {
-            hasAcknowledgedScreenRecording = true
-        }
     }
 
 }
@@ -218,11 +152,9 @@ struct S004TutorialView: View {
     var body: some View {
         VStack {
             List {
-                Text(HostCopy.S004.tutorialStep1)
-                Text(HostCopy.S004.tutorialStep2)
-                Text(HostCopy.S004.tutorialStep3)
-                Text(HostCopy.S004.tutorialStep4)
-                Text(HostCopy.S004.tutorialStep5)
+                ForEach(Array(HostCopy.S004.tutorialSteps.enumerated()), id: \.offset) { index, step in
+                    Label { Text(step) } icon: { Text("\(index + 1)").bold().foregroundStyle(.pink) }
+                }
             }
 
             Button(HostCopy.S004.start) {

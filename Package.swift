@@ -8,25 +8,18 @@ let package = Package(
         .iOS(.v17)
     ],
     products: [
-        .library(name: "MoteKeyConfig", targets: ["MoteKeyConfig"]),
         .library(name: "MoteKeyShared", targets: ["MoteKeyShared"]),
         .library(name: "MoteKeyHostAppCore", targets: ["MoteKeyHostAppCore"]),
         .library(name: "MoteKeyKeyboardRuntimeCore", targets: ["MoteKeyKeyboardRuntimeCore"])
     ],
     targets: [
         .target(
-            name: "MoteKeyConfig",
-            path: "Config",
-            exclude: ["Secrets.xcconfig", "Secrets.xcconfig.template"],
-            sources: ["APIConfig.swift"]
-        ),
-        .target(
             name: "MoteKeyShared",
             path: "Shared"
         ),
         .target(
             name: "MoteKeyHostAppCore",
-            dependencies: ["MoteKeyConfig", "MoteKeyShared"],
+            dependencies: ["MoteKeyShared"],
             path: "HostApp",
             exclude: [
                 "HostRootView.swift",
@@ -34,7 +27,7 @@ let package = Package(
             ],
             sources: [
                 "AppGroupStore.swift",
-                "GeminiTextHabitAnalyzer.swift",
+                "TextHabitAnalyzer.swift",
                 "HostAppState.swift",
                 "HostCopy.swift",
                 "HostRoute.swift"
@@ -42,22 +35,13 @@ let package = Package(
         ),
         .target(
             name: "MoteKeyKeyboardRuntimeCore",
-            dependencies: ["MoteKeyConfig", "MoteKeyShared"],
+            dependencies: ["MoteKeyShared"],
             path: "KeyboardExtension",
-            exclude: [
-                "UI",
-                "Services/README.md",
-                "State/README.md"
-            ],
+            exclude: ["UI"],
             sources: [
                 "Services",
                 "State"
             ]
-        ),
-        .testTarget(
-            name: "MoteKeyConfigTests",
-            dependencies: ["MoteKeyConfig"],
-            path: "Tests/MoteKeyConfigTests"
         ),
         .testTarget(
             name: "MoteKeySharedTests",

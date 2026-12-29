@@ -38,10 +38,6 @@ targets:
     dependencies:
       - target: MoteKeyKeyboardExtension
         embed: true
-      - target: MoteKeyBroadcastExtension
-        embed: true
-      - package: MoteKeyBootstrap
-        product: MoteKeyConfig
       - package: MoteKeyBootstrap
         product: MoteKeyShared
     settings:
@@ -69,8 +65,6 @@ targets:
       - path: Vendor/azooKey/Resources
     dependencies:
       - package: MoteKeyBootstrap
-        product: MoteKeyConfig
-      - package: MoteKeyBootstrap
         product: MoteKeyShared
       - package: AzooKeyKanaKanjiConverter
         product: KanaKanjiConverterModuleWithDefaultDictionary
@@ -93,26 +87,6 @@ targets:
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: YES
 
-  MoteKeyBroadcastExtension:
-    type: app-extension
-    platform: iOS
-    deploymentTarget: "17.6"
-    configFiles:
-      Debug: Config/Secrets.xcconfig
-      Release: Config/Secrets.xcconfig
-    sources:
-      - path: BroadcastExtension
-    dependencies:
-      - package: MoteKeyBootstrap
-        product: MoteKeyShared
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.motekey.app.broadcast
-        CODE_SIGN_ENTITLEMENTS: BroadcastExtension/MoteKeyBroadcastExtension.entitlements
-        INFOPLIST_FILE: BroadcastExtension/Info.plist
-        TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGN_STYLE: Automatic
-        SKIP_INSTALL: YES
 
 schemes:
   MoteKeyHostApp:

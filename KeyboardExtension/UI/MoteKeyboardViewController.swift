@@ -12,9 +12,8 @@ final class MoteKeyboardViewController: KeyboardViewController {
     private static var screenObserver: AnyCancellable?
 
     private static let appState = KeyboardRuntimeFactory.makeAppState(
-        insertText: { insertIntoMainText($0) },
-        hasFullAccess: { current?.hasFullAccess ?? false },
-        requestScreenCaptureStart: { ScreenCaptureStarter.requestSystemBroadcastStart(from: current?.view) }
+        composeProxy: AzooKeyComposeProxy(action: action, variableStates: variableStates),
+        hasFullAccess: { current?.hasFullAccess ?? false }
     )
 
     override func viewDidLoad() {
@@ -54,14 +53,6 @@ final class MoteKeyboardViewController: KeyboardViewController {
                 )
             }
     }
-
-    /// 打ちかけの文字があれば確定してから、相手のアプリの入力欄に入れる。
-    private static func insertIntoMainText(_ text: String) {
-        if !action.inputManager.composingText.isEmpty {
-            action.registerAction(.enter, variableStates: variableStates)
-        }
-        action.registerAction(.insertMainDisplay(text), variableStates: variableStates)
-    }
 }
 
 private extension KbdScreen {
@@ -71,7 +62,8 @@ private extension KbdScreen {
         case .keyboard: nil
         case .loading: 84
         case .permissionBlock: 130
-        case .askUser, .stage, .fallback: 196
+        case .failed: 130
+        case .input, .askUser, .stage: 196
         }
     }
 }
